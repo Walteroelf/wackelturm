@@ -26,6 +26,7 @@
       b.hidden = false; t.textContent = 'Gleich geht es los!';
       k.textContent = solo || (link && link.open) ? 'Warte auf den Start an der Tafel.' : 'Verbinde mit der Tafel …';
     }
+    $('codeWechsel').hidden = solo;
     $('punkt').className = 'punkt' + (solo || (link && link.open) ? ' ok' : '');
   }
   function clock() {
@@ -61,15 +62,25 @@
     var c = $('codeIn').value.toUpperCase().replace(/[^A-Z]/g, '');
     if (c.length !== 4) { $('codeIn').focus(); return; }
     show();
-    link = WT.joinRoom(c, {
-      onOpen: function () { link.send({ t: 'hi', id: myId, name: name }); banner(); },
-      onStatus: banner,
+    var mine = link = WT.joinRoom(c, {
+      onOpen: function () { if (mine !== link) return; link.send({ t: 'hi', id: myId, name: name }); banner(); },
+      onStatus: function () { if (mine === link) banner(); },
       onData: function (d) {
+        if (mine !== link) return;          // Meldung von einem alten Raum
         if (!d || typeof d !== 'object') return;
         if (d.t === 'full') { refused = true; game.stop(); banner(); }
         else if (d.t === 'phase' && typeof d.phase === 'string') setPhase(d.phase, Date.now() + (+d.left || 0), d.seed | 0);
       }
     });
+  };
+  $('codeWechsel').onclick = function () {      // zurück zur Anmeldung mit leerem Code-Feld, der Name bleibt
+    if (phase === 'run') return;
+    if (link) { try { link.close(); } catch (e) { /* weiter */ } }
+    link = null; refused = false; game.stop(); phase = 'wait'; endsAt = 0; seed = 0;
+    history.replaceState(null, '', location.pathname + location.search);
+    $('codeChip').hidden = true; $('codeFeld').hidden = false; $('codeIn').value = '';
+    $('spiel').hidden = true; $('anmelden').hidden = false; document.body.classList.remove('spielt');
+    $('codeIn').focus();
   };
   $('nameIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('los').click(); });
 

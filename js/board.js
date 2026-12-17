@@ -43,7 +43,21 @@
   function mode() {
     document.body.classList.toggle('lauf', room.phase !== 'wait'); $('codeKl').textContent = code;
     $('ende').hidden = room.phase !== 'run'; $('nochmal').hidden = room.phase !== 'end';
+    showResult();
     fit();
+  }
+  function showResult() {       // Übersicht aller Türme, wenn die Zeit um ist
+    var box = $('ergebnis'), ol = $('ergListe'); ol.textContent = '';
+    box.hidden = room.phase !== 'end'; $('turm').style.visibility = room.phase === 'end' ? 'hidden' : '';
+    if (room.phase !== 'end') return;
+    var list = L.finalList(room), top = Math.max(1, list.length ? list[0].best : 1);
+    list.forEach(function (e) {
+      var li = document.createElement('li'), r = document.createElement('span'), n = document.createElement('span'), b = document.createElement('span'), i = document.createElement('i'), c = document.createElement('span');
+      r.className = 'rang r' + Math.min(e.rank, 4); r.textContent = e.rank; n.className = 'nm'; n.textContent = e.name;
+      b.className = 'bal'; i.style.width = Math.max(1, Math.round(e.best / top * 100)) + '%'; b.appendChild(i);
+      c.className = 'cm'; c.textContent = e.cm + ' cm';
+      li.appendChild(r); li.appendChild(n); li.appendChild(b); li.appendChild(c); ol.appendChild(li);
+    });
   }
   function tick() {
     if (room.phase !== 'run') return;

@@ -55,6 +55,16 @@
     });
   }
 
+  // Übersicht am Ende: alle angemeldeten Kinder (auch ohne Turm), beste Höhe zuerst, gleiche Höhe = gleicher Platz.
+  function finalList(room) {
+    var rows = Object.keys(room.roster).map(function (id) {
+      var p = room.players[id], best = p && isNum(p.best) ? p.best : 0;
+      return { id: id, name: room.roster[id], best: best, at: p && isNum(p.bestAt) ? p.bestAt : 0, cm: Math.round(best / 10) };
+    }).sort(function (a, b) { return (b.best - a.best) || (a.at - b.at); });
+    rows.forEach(function (r, i) { r.rank = i > 0 && rows[i - 1].best === r.best ? rows[i - 1].rank : i + 1; delete r.at; });
+    return rows;
+  }
+
   // ======================= Version 2 =======================
 
   function isNum(n) { return typeof n === 'number' && isFinite(n); }
@@ -239,7 +249,7 @@
   var api = {
     MAX_HEIGHT: MAX_HEIGHT, MAX_NAME: MAX_NAME, 
     sanitizeName: sanitizeName,
-    newRoom: newRoom, end: end, ranking: ranking,
+    newRoom: newRoom, end: end, ranking: ranking, finalList: finalList,
     WORLD_W: WORLD_W, WORLD_H: WORLD_H, PLATFORM: PLATFORM, SHAPES: SHAPES, DURATIONS: DURATIONS, MAX_BLOCKS: MAX_BLOCKS, MAX_KIDS: MAX_KIDS,
     shapeAt: shapeAt, shapeParts: shapeParts, blockPolys: blockPolys, blockTop: blockTop, heightFromBlocks: heightFromBlocks,
     validateTower: validateTower, register: register, startRound: startRound, updateTower: updateTower, towerOf: towerOf,

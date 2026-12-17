@@ -94,3 +94,16 @@ Die Tafel kann nicht nachrechnen, ob ein Stein wirklich so lag. Ein manipulierte
 ## Offene Punkte
 1. Maximal 15 Kinder pro Raum in Ordnung? (Vorher hatten wir 30 getestet.)
 2. Die kleine Figur: Baumeister (Mensch) oder ein Tier? Ich zeichne einfach und im Olympia-Stil.
+
+---
+
+# Version 2.1: Code wechseln und Abschluss-Übersicht (17.12.2026)
+- **Code wechseln am iPad:** Vor und nach der Runde (nicht während des Bauens) gibt es einen Knopf „Anderer Code“. Er trennt die Verbindung und zeigt wieder die Anmeldung mit leerem Code-Feld. Der Name bleibt eingetragen.
+- **Übersicht am Ende:** Wenn die Zeit um ist, zeigt die Tafel eine Liste **aller angemeldeten Kinder** mit ihrer besten Höhe in cm, die höchste zuerst. Gleiche Höhe ergibt gleichen Platz. Kinder ohne Turm stehen mit 0 cm am Ende.
+
+## Fertig, wenn
+- `finalList(room)` enthält jedes angemeldete Kind genau einmal, auch ohne Turm (0 cm).
+- Sie ist nach bester Höhe sortiert; gleiche Höhe ergibt denselben Platz, der nächste Platz wird übersprungen (1, 1, 3).
+- Die Höhe in cm ist die beste Höhe geteilt durch 10, gerundet.
+- Die Liste ändert den Raum nicht.
+

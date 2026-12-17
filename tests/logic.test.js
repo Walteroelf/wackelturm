@@ -300,3 +300,28 @@ test('V2 Umrechnung: der Ausschnitt passt immer ganz in die Tafel-Zelle', () => 
   [links.x, rechts.x].forEach(x => assert.ok(x >= cell.x - 1e-6 && x <= cell.x + cell.w + 1e-6));
   [links.y, rechts.y].forEach(y => assert.ok(y >= cell.y - 1e-6 && y <= cell.y + cell.h + 1e-6));
 });
+
+// --- Version 2.1: Abschluss-Übersicht ---
+test('V2.1 Übersicht: jedes angemeldete Kind kommt vor, auch ohne Turm', () => {
+  const s = rundeV2(3);
+  const l = L.finalList(s);
+  assert.strictEqual(l.length, 15);   // rundeV2 meldet 15 Kinder an
+  l.forEach(e => assert.strictEqual(e.cm, 0));
+});
+test('V2.1 Übersicht: nach Höhe sortiert, Gleichstand gleicher Platz, Kind ohne Turm am Ende', () => {
+  const s = rundeV2(3);
+  s.players.k0 = { id: 'k0', name: 'Kind0', best: 300, bestAt: 5, height: 0, blocks: [] };
+  s.players.k1 = { id: 'k1', name: 'Kind1', best: 300, bestAt: 9, height: 0, blocks: [] };
+  const l = L.finalList(s);
+  assert.deepStrictEqual(l.slice(0, 2).map(e => e.id), ['k0', 'k1']);
+  assert.deepStrictEqual(l.slice(0, 3).map(e => e.rank), [1, 1, 3]);
+  assert.deepStrictEqual(l.slice(0, 3).map(e => e.cm), [30, 30, 0]);
+  assert.strictEqual(l[14].cm, 0);
+});
+test('V2.1 Übersicht: Höhe wird in cm gerundet und der Raum bleibt unverändert', () => {
+  const s = rundeV2(1);
+  s.players.k0 = { id: 'k0', name: 'Kind0', best: 247, bestAt: 5, height: 0, blocks: [] };
+  const vorher = JSON.stringify(s);
+  assert.strictEqual(L.finalList(s)[0].cm, 25);
+  assert.strictEqual(JSON.stringify(s), vorher);
+});

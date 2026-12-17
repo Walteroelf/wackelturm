@@ -122,3 +122,29 @@ test('Gerät mit Höhe 0 erscheint in der Rangliste (ist verbunden)', () => {
   L.update(s, msg('a1', 'Tom', 0), 1000);
   assert.strictEqual(L.ranking(s).length, 1);
 });
+
+// --- Turmhöhe und Einsturz (Turmspiel) ---
+// Blöcke: { top: oberer Rand (y, nach unten wachsend), speed: Geschwindigkeit }. Plattform-Oberkante bei y = 900.
+test('Höhe: ohne Blöcke ist die Höhe 0', () => {
+  assert.strictEqual(L.towerHeight([], 900), 0);
+});
+test('Höhe: höchster ruhender Block zählt', () => {
+  assert.strictEqual(L.towerHeight([{ top: 860, speed: 0 }, { top: 700, speed: 0.1 }], 900), 200);
+});
+test('Höhe: fallender (schneller) Block zählt noch nicht', () => {
+  assert.strictEqual(L.towerHeight([{ top: 860, speed: 0 }, { top: 300, speed: 8 }], 900), 40);
+});
+test('Höhe: Block unter der Plattform (abgestürzt) zählt nicht', () => {
+  assert.strictEqual(L.towerHeight([{ top: 950, speed: 0 }], 900), 0);
+});
+test('Höhe: nie negativ, nie über dem Höchstwert, keine Nicht-Zahlen', () => {
+  assert.strictEqual(L.towerHeight([{ top: -5000, speed: 0 }], 900), L.MAX_HEIGHT);
+  assert.strictEqual(L.towerHeight([{ top: NaN, speed: 0 }], 900), 0);
+});
+test('Einsturz: Höhe unter der Hälfte der Spitze (ab Spitze 150) ist Einsturz', () => {
+  assert.strictEqual(L.hasCollapsed(400, 150), true);
+  assert.strictEqual(L.hasCollapsed(400, 250), false);
+});
+test('Einsturz: bei kleinem Turm (Spitze unter 150) kein Einsturz', () => {
+  assert.strictEqual(L.hasCollapsed(100, 0), false);
+});

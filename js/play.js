@@ -22,12 +22,21 @@
     link = WT.joinRoom(c, {
       onOpen: function () { link.send({ t: 'hi', id: myId, name: name }); info(); },
       onStatus: info,
-      onData: function (d) { if (d && d.t === 'phase') { phase = d.phase; endsAt = d.endsAt; info(); } }
+      onData: function (d) { if (d && d.t === 'phase') { if (d.phase === 'run' && phase !== 'run') game.reset();
+        phase = d.phase; endsAt = d.endsAt; game.setActive(phase === 'run'); info(); } }
     });
     info();
   };
-  $('regler').oninput = function () { height = Number($('regler').value); $('hoehe').textContent = height; };
-  $('fall').onclick = function () { height = 0; fallen++; $('regler').value = 0; $('hoehe').textContent = 0; };
+  var cv = $('feld');
+  function fit() {
+    var r = window.devicePixelRatio || 1, w = Math.min(window.innerWidth - 48, 900), h = Math.max(300, window.innerHeight - 190);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * r; cv.height = h * r;
+  }
+  fit(); window.addEventListener('resize', fit);
+  var game = WT.createGame(cv, {
+    onHeight: function (h) { height = h; $('hoehe').textContent = h; },
+    onCollapse: function () { fallen++; }
+  });
 
   setInterval(function () {
     if (link && link.open) link.send({ t: 'state', id: myId, name: name, height: height, fallen: fallen });

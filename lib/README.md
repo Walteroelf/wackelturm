@@ -8,3 +8,4 @@ Lokal abgelegt, damit die App keine fremden CDNs braucht.
 | `qrcode.js`     | qrcode-generator 1.4.4     | MIT    |
 
 (Aus `../mathe-runde/lib/` kopiert. Matter.js kommt mit dem Turmspiel dazu.)
+| `matter.min.js` | matter-js 0.20.0 (`build/`, Physik) | MIT |

@@ -7,6 +7,8 @@
   var MAX_NAME = 12;         // Zeichen
   var MAX_ID = 40;           // Zeichen
   var MAX_FALLEN = 1000;
+  var SETTLED_SPEED = 0.5;   // darunter gilt ein Block als ruhend
+  var COLLAPSE_MIN_PEAK = 150;
   var MIN_GAP_MS = 50;       // pro Gerät: Nachrichten näher beieinander werden ignoriert
 
   // Name: nur Text, höchstens 12 Zeichen, keine spitzen Klammern, keine Steuerzeichen.
@@ -80,9 +82,29 @@
     });
   }
 
+  // Höhe des Turms: Abstand der Plattform-Oberkante zum höchsten ruhenden Block.
+  // blocks: [{ top, speed }], y wächst nach unten. Fallende Blöcke (schnell) und abgestürzte zählen nicht.
+  function towerHeight(blocks, platformTop) {
+    var best = 0;
+    (blocks || []).forEach(function (b) {
+      if (!b || typeof b.top !== 'number' || !isFinite(b.top)) return;
+      if (typeof b.speed !== 'number' || !isFinite(b.speed) || b.speed >= SETTLED_SPEED) return;
+      if (b.top >= platformTop) return;
+      var h = platformTop - b.top;
+      if (h > best) best = h;
+    });
+    return Math.min(MAX_HEIGHT, Math.round(best));
+  }
+
+  // Einsturz: ein Turm mit Spitze ab 150, der unter die Hälfte seiner Spitze sinkt.
+  function hasCollapsed(peak, height) {
+    return peak >= COLLAPSE_MIN_PEAK && height < peak * 0.5;
+  }
+
   var api = {
     MAX_HEIGHT: MAX_HEIGHT, MAX_NAME: MAX_NAME, MIN_GAP_MS: MIN_GAP_MS,
     sanitizeName: sanitizeName, validateMessage: validateMessage,
+    towerHeight: towerHeight, hasCollapsed: hasCollapsed,
     newRoom: newRoom, start: start, end: end, update: update, ranking: ranking
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

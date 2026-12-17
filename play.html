@@ -15,17 +15,17 @@
     <button class="knopf" id="los">Los</button>
   </div>
   <div id="spiel" hidden>
-    <div class="klein" id="info"></div>
-    <div class="gross" id="hoehe">0</div>
-    <p class="klein">Testhöhe (hier kommt später das Turmspiel hin):</p>
-    <input type="range" id="regler" min="0" max="2000" value="0">
-    <div class="zeile"><button class="knopf orange" id="fall">Einsturz</button></div>
+    <div class="zeile"><span class="klein" id="info"></span><span class="gross" id="hoehe">0</span></div>
+    <canvas id="feld"></canvas>
+    <p class="klein">Tippe auf den Bildschirm, dann fällt der Block.</p>
   </div>
 
 <script src="lib/peerjs.min.js"></script>
 <script src="js/common.js"></script>
 <script src="js/net.js"></script>
+<script src="lib/matter.min.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/game.js"></script>
 <script src="js/play.js"></script>
 </body>
 </html>

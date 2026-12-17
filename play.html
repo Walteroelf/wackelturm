@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wackelturm – iPad</title>
+<link rel="stylesheet" href="design.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+  <h1>Wackelturm</h1>
+  <div id="anmelden">
+    <div class="zeile"><label>Code <input type="text" id="codeIn" size="5" maxlength="4" autocapitalize="characters"></label></div>
+    <div class="zeile"><label>Dein Name <input type="text" id="nameIn" size="14" maxlength="12"></label></div>
+    <button class="knopf" id="los">Los</button>
+  </div>
+  <div id="spiel" hidden>
+    <div class="klein" id="info"></div>
+    <div class="gross" id="hoehe">0</div>
+    <p class="klein">Testhöhe (hier kommt später das Turmspiel hin):</p>
+    <input type="range" id="regler" min="0" max="2000" value="0">
+    <div class="zeile"><button class="knopf orange" id="fall">Einsturz</button></div>
+  </div>
+
+<script src="lib/peerjs.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/net.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>

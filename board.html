@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wackelturm – Tafel</title>
+<link rel="stylesheet" href="design.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+  <h1>Wackelturm</h1>
+  <div class="zeile">
+    <div id="qrBox" class="karte-box"></div>
+    <div>
+      <div class="klein">Mit dem iPad den QR-Code scannen oder auf <b>play.html</b> den Code eintippen:</div>
+      <div class="code" id="code">····</div>
+      <div id="status" class="klein">verbinde …</div>
+    </div>
+  </div>
+  <div class="zeile">
+    <button class="knopf" id="start">Runde starten</button>
+    <button class="knopf leise" id="ende">Runde beenden</button>
+    <span class="gross" id="timer"></span>
+    <label class="klein">Minuten <input type="text" id="minuten" value="3" size="2" inputmode="numeric"></label>
+  </div>
+  <div id="verbunden" class="klein"></div>
+  <div id="rang"></div>
+  <p class="klein">Testversion 0.2 – Verbindung. Das Turmspiel folgt.</p>
+
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/net.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/board.js"></script>
+</body>
+</html>

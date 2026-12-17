@@ -1,0 +1,17 @@
+@font-face{ font-family:"Andika"; font-weight:400; font-display:swap; src:url("../schriften/andika-400.woff2") format("woff2"); }
+@font-face{ font-family:"Andika"; font-weight:700; font-display:swap; src:url("../schriften/andika-700.woff2") format("woff2"); }
+body{ font-family:"Andika",system-ui,sans-serif; margin:0; padding:24px; }
+h1{ margin:0 0 12px; }
+.zeile{ display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+.karte-box{ background:var(--karte); border:var(--rand-breite) solid var(--dunkelblau); border-radius:var(--rundung); padding:16px; }
+.code{ font-size:56px; font-weight:700; letter-spacing:.2em; }
+#qrBox canvas{ width:220px; height:220px; display:block; }
+.reihe{ display:grid; grid-template-columns:200px 1fr 90px; gap:12px; align-items:center; margin:8px 0; font-size:28px; }
+.balken{ height:36px; background:var(--karte); border:2px solid var(--dunkelblau); border-radius:8px; overflow:hidden; }
+.balken i{ display:block; height:100%; width:0; background:var(--hellblau); transition:width .2s; }
+.reihe .zahl{ text-align:right; font-weight:700; }
+.reihe .name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.klein{ font-size:18px; }
+input[type=text]{ font:inherit; font-size:28px; padding:8px 12px; border:var(--rand-breite) solid var(--rand); border-radius:var(--rundung); color:var(--dunkelblau); }
+input[type=range]{ width:100%; }
+.gross{ font-size:48px; font-weight:700; }

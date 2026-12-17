@@ -1,26 +1,94 @@
+/* Wackelturm: Gestaltung. Farben, Schrift und Regeln aus design.css (Olympia 72, siehe DESIGN.md).
+   Keine Fettschrift, auf Farbflächen immer Dunkelblau, kein Rot, kein Schwarz. */
 @font-face{ font-family:"Andika"; font-weight:400; font-display:swap; src:url("../schriften/andika-400.woff2") format("woff2"); }
 @font-face{ font-family:"Andika"; font-weight:700; font-display:swap; src:url("../schriften/andika-700.woff2") format("woff2"); }
-body{ font-family:"Andika",system-ui,sans-serif; margin:0; padding:24px; }
-h1{ margin:0 0 12px; }
-.zeile{ display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:12px 0; }
-.karte-box{ background:var(--karte); border:var(--rand-breite) solid var(--dunkelblau); border-radius:var(--rundung); padding:16px; }
-.code{ font-size:56px; font-weight:700; letter-spacing:.2em; }
-#qrBox canvas{ width:220px; height:220px; display:block; }
-.reihe{ display:grid; grid-template-columns:200px 1fr 90px; gap:12px; align-items:center; margin:8px 0; font-size:28px; }
-.balken{ height:36px; background:var(--karte); border:2px solid var(--dunkelblau); border-radius:8px; overflow:hidden; }
-.balken i{ display:block; height:100%; width:0; background:var(--hellblau); transition:width .2s; }
-.reihe .zahl{ text-align:right; font-weight:700; }
-.reihe .name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.klein{ font-size:18px; }
-input[type=text]{ font:inherit; font-size:28px; padding:8px 12px; border:var(--rand-breite) solid var(--rand); border-radius:var(--rundung); color:var(--dunkelblau); }
-input[type=range]{ width:100%; }
-.gross{ font-size:48px; font-weight:700; }
-canvas{ display:block; touch-action:none; border:var(--rand-breite) solid var(--dunkelblau); border-radius:var(--rundung); background:var(--hg); }
-/* Tafel (Version 2) */
-.tafel{ padding:12px 20px; }
-.tafel .kopf{ gap:28px; margin:0 0 8px; flex-wrap:nowrap; }
-.tafel #qrBox{ padding:6px; } .tafel #qrBox canvas{ width:120px; height:120px; }
-.tafel .code{ font-size:44px; }
-.steuer .wahl{ display:flex; gap:8px; margin:4px 0 8px; }
-.steuer .wahl .knopf{ min-width:56px; padding:6px 14px; }
-#turm{ width:100%; }
+:root{ --sky:#E3F3FC; }
+html,body{ min-height:100%; }
+body{ margin:0; padding:0; background:var(--hg); color:var(--text); font-family:var(--schrift); overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+h1,h2,h3,b,strong{ font-weight:400; margin:0; line-height:1.15; }
+h1{ font-size:48px; } h2{ font-size:var(--gr-4); }
+p{ margin:0; }
+.leise{ color:var(--leise); }
+.klein{ font-size:var(--gr-1); }
+img{ display:block; }
+
+/* Farbband wie auf den anderen Apps */
+.band{ display:flex; height:12px; flex:none; }
+.band i{ flex:1; }
+.band i:nth-child(1){ background:var(--hellblau); } .band i:nth-child(2){ background:var(--blau); } .band i:nth-child(3){ background:var(--gruen); }
+.band i:nth-child(4){ background:var(--hellgruen); } .band i:nth-child(5){ background:var(--gelb); } .band i:nth-child(6){ background:var(--orange); } .band i:nth-child(7){ background:var(--silber); }
+
+/* Knöpfe */
+.knopf{ font-weight:400; font-size:var(--gr-2); min-height:64px; padding:0 var(--a-4); border-radius:var(--rundung); }
+.knopf.gross{ min-height:80px; font-size:var(--gr-3); padding:0 48px; }
+.knopf.leise{ color:var(--text); }
+
+/* Seite in der Mitte (Startseite, Anmeldung) */
+.mitte{ min-height:calc(100vh - 12px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--a-3); padding:var(--a-4) var(--a-3); text-align:center; }
+.logo{ width:120px; height:120px; }
+.unter{ font-size:var(--gr-3); color:var(--leise); }
+.kacheln{ display:flex; gap:var(--a-3); flex-wrap:wrap; justify-content:center; margin-top:var(--a-2); }
+.kachel{ width:300px; background:var(--karte); border:3px solid var(--dunkelblau); border-radius:var(--rundung-gross); overflow:hidden; color:var(--text); text-decoration:none; display:flex; flex-direction:column; }
+.kachel .bild{ height:130px; display:flex; align-items:center; justify-content:center; border-bottom:3px solid var(--dunkelblau); background:var(--hellblau); }
+.kachel.zwei .bild{ background:var(--gelb); }
+.kachel .bild svg{ width:84px; height:84px; fill:none; stroke:var(--dunkelblau); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.kachel .txt{ padding:var(--a-2) var(--a-2) var(--a-3); display:flex; flex-direction:column; gap:6px; }
+.kachel .titel{ font-size:var(--gr-4); }
+.kachel:active{ transform:translateY(2px); }
+
+/* Anmeldung am iPad */
+.karte{ background:var(--karte); border:3px solid var(--dunkelblau); border-radius:var(--rundung-gross); padding:var(--a-4); width:min(520px,100%); display:flex; flex-direction:column; gap:var(--a-3); text-align:center; }
+.feld{ display:flex; flex-direction:column; gap:var(--a-1); text-align:center; }
+.feld label{ font-size:var(--gr-2); color:var(--leise); }
+input[type=text]{ font:inherit; font-size:var(--gr-4); min-height:72px; padding:0 var(--a-2); text-align:center; border:var(--rand-breite) solid var(--rand); border-radius:var(--rundung); background:var(--karte); color:var(--text); width:100%; }
+#codeIn{ font-size:56px; letter-spacing:.3em; text-transform:uppercase; padding-left:.3em; }
+.codechip{ align-self:center; background:var(--gelb); color:var(--dunkelblau); border:3px solid var(--dunkelblau); border-radius:var(--rundung); padding:6px var(--a-3); font-size:var(--gr-4); letter-spacing:.3em; padding-left:calc(var(--a-3) + .3em); }
+
+/* Spielseite (iPad) */
+body.spielt{ height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; }
+#spiel{ flex:1; display:flex; flex-direction:column; min-height:0; }
+.leiste{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:var(--a-2); padding:10px var(--a-3); background:var(--karte); border-bottom:3px solid var(--dunkelblau); flex:none; }
+.leiste .links{ display:flex; align-items:center; gap:12px; font-size:var(--gr-2); min-width:0; }
+.leiste .links span.n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.punkt{ width:16px; height:16px; border-radius:50%; background:var(--orange); border:2px solid var(--dunkelblau); flex:none; }
+.punkt.ok{ background:var(--gruen); }
+.zeit{ font-size:var(--gr-4); min-width:3.2em; text-align:center; background:var(--auswahl); border-radius:var(--rundung); padding:2px var(--a-2); }
+.hoehe{ text-align:right; font-size:var(--gr-4); }
+.hoehe small{ font-size:var(--gr-2); color:var(--leise); }
+.buehne{ position:relative; flex:1; min-height:0; }
+#feld{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+.banner{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(238,245,250,.88); padding:var(--a-3); }
+.banner[hidden]{ display:none; }
+.banner .box{ background:var(--karte); border:3px solid var(--dunkelblau); border-radius:var(--rundung-gross); padding:var(--a-4) 48px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:var(--a-2); max-width:520px; }
+.banner .box img{ width:96px; height:96px; }
+.banner .gr{ font-size:var(--gr-4); }
+.banner.durchsichtig{ background:rgba(238,245,250,.55); }
+
+/* Tafel */
+body.tafel{ min-height:100vh; height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+.kopf{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:var(--a-3); padding:10px var(--a-3); background:var(--karte); border-bottom:3px solid var(--dunkelblau); flex:none; }
+.kopf .marke{ display:flex; align-items:center; gap:12px; font-size:var(--gr-4); }
+.kopf .marke img{ width:48px; height:48px; }
+.kopf .rechts{ display:flex; align-items:center; justify-content:flex-end; gap:var(--a-2); }
+.kopf .mitteteil{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:260px; }
+.timer{ font-size:56px; line-height:1; }
+.zeitbalken{ width:100%; height:14px; background:var(--flaeche-2); border:2px solid var(--dunkelblau); border-radius:8px; overflow:hidden; }
+.zeitbalken i{ display:block; height:100%; width:100%; background:var(--gruen); transform-origin:left; }
+.codekl{ background:var(--gelb); border:3px solid var(--dunkelblau); border-radius:var(--rundung); padding:4px var(--a-2); font-size:var(--gr-3); letter-spacing:.25em; padding-left:calc(var(--a-2) + .25em); }
+.buehne2{ flex:1; position:relative; min-height:0; }
+#turm{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+#start{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:var(--a-3); overflow:auto; }
+.beitritt{ display:flex; gap:48px; align-items:center; background:var(--karte); border:3px solid var(--dunkelblau); border-radius:var(--rundung-gross); padding:var(--a-4) 48px; max-width:1200px; }
+.beitritt #qrBox canvas{ width:min(320px,34vh); height:min(320px,34vh); display:block; border:3px solid var(--dunkelblau); border-radius:var(--rundung); }
+.beitritt .rechts{ display:flex; flex-direction:column; gap:var(--a-2); align-items:flex-start; }
+.beitritt .code{ font-size:clamp(64px,12vh,120px); letter-spacing:.2em; line-height:1; background:var(--gelb); border:3px solid var(--dunkelblau); border-radius:var(--rundung); padding:var(--a-1) var(--a-3); padding-left:calc(var(--a-3) + .2em); }
+.wahl{ display:flex; gap:var(--a-1); }
+.wahl .knopf{ min-width:64px; padding:0; }
+.namen{ display:flex; flex-wrap:wrap; gap:var(--a-1); max-width:640px; min-height:48px; }
+.namen span{ background:var(--hellgruen); border:2px solid var(--dunkelblau); border-radius:999px; padding:4px var(--a-2); font-size:var(--gr-2); }
+@media (max-width:900px){ .beitritt{ flex-direction:column; gap:var(--a-3); padding:var(--a-3); } h1{ font-size:40px; } }
+body.lauf #start{ display:none; }
+body:not(.lauf) .nurlauf{ display:none; }
+[hidden]{ display:none !important; }
+.kopf .knopf{ white-space:nowrap; min-height:56px; }

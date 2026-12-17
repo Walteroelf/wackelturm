@@ -4,28 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wackelturm – iPad</title>
-<link rel="stylesheet" href="design.css?v=4">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="design.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
-  <h1>Wackelturm</h1>
-  <div id="anmelden">
-    <div class="zeile"><label>Code <input type="text" id="codeIn" size="5" maxlength="4" autocapitalize="characters"></label></div>
-    <div class="zeile"><label>Dein Name <input type="text" id="nameIn" size="14" maxlength="12"></label></div>
-    <button class="knopf" id="los">Los</button>
-  </div>
+  <div class="band"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main class="mitte" id="anmelden">
+    <img class="logo" src="logo.svg" alt="">
+    <h1>Mach mit!</h1>
+    <div class="karte">
+      <div class="feld" id="codeFeld"><label for="codeIn">Code von der Tafel</label><input type="text" id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off"></div>
+      <div class="codechip" id="codeChip" hidden></div>
+      <div class="feld"><label for="nameIn">Dein Name</label><input type="text" id="nameIn" maxlength="12" autocomplete="off"></div>
+      <button class="knopf gross" id="los">Los geht’s</button>
+    </div>
+    <p class="klein leise">Version 0.5. Es wird nichts gespeichert.</p>
+  </main>
+
   <div id="spiel" hidden>
-    <div class="zeile kopf"><span class="klein" id="info"></span><span class="gross" id="zeit"></span><span class="gross"><span id="hoehe">0</span> cm</span></div>
-    <canvas id="feld"></canvas>
-    <p class="klein" id="hinweis">Version 0.4</p>
+    <div class="leiste">
+      <div class="links"><span class="punkt" id="punkt"></span><span class="n" id="wer"></span></div>
+      <div class="zeit" id="zeit">–:––</div>
+      <div class="hoehe"><span id="hoehe">0</span> cm</div>
+    </div>
+    <div class="buehne">
+      <canvas id="feld"></canvas>
+      <div class="banner" id="banner" hidden><div class="box"><img src="logo.svg" alt=""><div class="gr" id="bannerText"></div><div class="leise" id="bannerKlein"></div></div></div>
+    </div>
   </div>
 
-<script src="lib/peerjs.min.js?v=4"></script>
-<script src="js/common.js?v=4"></script>
-<script src="js/net.js?v=4"></script>
-<script src="lib/matter.min.js?v=4"></script>
-<script src="js/logic.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
-<script src="js/play.js?v=4"></script>
+<script src="lib/peerjs.min.js?v=5"></script>
+<script src="js/common.js?v=5"></script>
+<script src="js/net.js?v=5"></script>
+<script src="lib/matter.min.js?v=5"></script>
+<script src="js/logic.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
+<script src="js/play.js?v=5"></script>
 </body>
 </html>

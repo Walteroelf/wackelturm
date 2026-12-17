@@ -130,11 +130,15 @@
     }
 
     // ---- Zeichnen ----
+    function rr(x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h - r);
+      ctx.arcTo(x + w, y + h, x + w - r, y + h, r); ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+    }
     function drawFigure(now) {      // kleiner Baumeister im Rand rechts, jubelt bei Meilensteinen
       var cw = canvas.width, ch = canvas.height, sc = Math.min(cw, ch) / 700, m = map();
       var gutter = (cw - W * m.s) / 2; if (gutter < 90 * sc) return;
       var cheer = now < cheerUntil, wob = cheer ? Math.sin(now / 90) * 8 : 0;
-      ctx.save(); ctx.translate(cw - gutter / 2, ch - 30 * sc); ctx.scale(sc, sc);
+      ctx.save(); ctx.translate(cw - gutter / 2, ch - 8 * sc); ctx.scale(sc, sc);
       ctx.lineWidth = 4; ctx.strokeStyle = '#0D2B4E'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       function r(px, py, w, h, c) { ctx.fillStyle = c; ctx.fillRect(px, py, w, h); ctx.strokeRect(px, py, w, h); }
       r(-22, -90, 44, 60, '#4DB2E6'); r(-22, -30, 18, 30, '#0D2B4E'); r(4, -30, 18, 30, '#0D2B4E');
@@ -147,15 +151,25 @@
     }
     function draw(now) {
       var cw = canvas.width, ch = canvas.height, m = map(), outline = 3 / m.s;
-      ctx.fillStyle = '#DCE7F0'; ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = '#E3F3FC'; ctx.fillRect(0, 0, cw, ch);
       ctx.save(); ctx.translate(m.ox, m.oy); ctx.scale(m.s, m.s);
-      ctx.fillStyle = '#EEF5FA'; ctx.fillRect(0, viewNow - 100, W, H - viewNow + 100);
+      var xl = -m.ox / m.s, xr = (cw - m.ox) / m.s, gy = PLAT.top + PLAT.h + 30;
       ctx.strokeStyle = '#B9C1C8'; ctx.lineWidth = 2 / m.s; ctx.setLineDash([10 / m.s, 10 / m.s]);     // Linie alle 20 cm
-      for (var h = MILESTONE; PLAT.top - h > viewNow; h += MILESTONE) { ctx.beginPath(); ctx.moveTo(0, PLAT.top - h); ctx.lineTo(W, PLAT.top - h); ctx.stroke(); }
+      ctx.fillStyle = '#4A5E74'; ctx.font = (24 / m.s) + 'px Andika, system-ui, sans-serif'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+      for (var h = MILESTONE; PLAT.top - h > viewNow; h += MILESTONE) {
+        ctx.beginPath(); ctx.moveTo(xl, PLAT.top - h); ctx.lineTo(xr, PLAT.top - h); ctx.stroke();
+        ctx.fillText(h / 10 + ' cm', xl + 12 / m.s, PLAT.top - h - 4 / m.s);
+      }
       ctx.setLineDash([]);
-      ctx.fillStyle = '#A6D27A'; ctx.fillRect(0, PLAT.top + PLAT.h + 30, W, H);
-      ctx.fillStyle = '#0D2B4E'; ctx.fillRect(PLAT.x1, PLAT.top, PLAT.x2 - PLAT.x1, PLAT.h);
+      ctx.fillStyle = '#A6D27A'; ctx.fillRect(xl, gy, xr - xl, H);              // Wiese
+      ctx.fillStyle = '#46A84A'; ctx.fillRect(xl, gy, xr - xl, 8);
+      ctx.fillStyle = '#0D2B4E'; rr(PLAT.x1, PLAT.top, PLAT.x2 - PLAT.x1, PLAT.h, 6); ctx.fill();   // Bauplatte
+      ctx.fillRect(PLAT.x1 + 20, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4); ctx.fillRect(PLAT.x2 - 36, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4);
       if (active && !full) {
+        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9C1C8'; ctx.lineWidth = 3 / m.s;      // Ablagefächer
+        rr(12, spawnY() - 100, 186, 200, 16); ctx.fill(); ctx.stroke();
+        rr(W - 150, spawnY() - 70, 120, 140, 14); ctx.fill(); ctx.stroke();
+        rr(W - 150, spawnY() + 90, 120, 140, 14); ctx.fill(); ctx.stroke();
         if (!held) {                               // der bereitliegende Stein
           WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI), x: SPAWN_X, y: spawnY(), a: 0 }], outline);
           if (!everGrabbed) {                      // Hilfe als Bild: gestrichelter Weg vom Stein zur Platte, Punkt wandert
@@ -167,7 +181,7 @@
           }
         }
         [held ? 0 : 1, held ? 1 : 2].forEach(function (k, n) {      // die nächsten zwei klein rechts
-          ctx.save(); ctx.translate(W - 85, spawnY() + n * 150); ctx.scale(0.5, 0.5);
+          ctx.save(); ctx.translate(W - 90, spawnY() + n * 160); ctx.scale(0.5, 0.5);
           WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI + k), x: 0, y: 0, a: 0 }], outline * 1.5); ctx.restore();
         });
       }

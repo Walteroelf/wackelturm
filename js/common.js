@@ -2,7 +2,7 @@
 /* Wackelturm: gemeinsame Hilfen (Verbindungsart, Code, QR). Kleine Auswahl aus mathe-runde/js/common.js */
 window.WT = window.WT || {};
 (function (WT) {
-  WT.VERSION = '0.4.0';
+  WT.VERSION = '0.5.0';
   WT.PREFIX = 'wackelturm-';
   WT.CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   WT.qs = new URLSearchParams(location.search);

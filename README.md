@@ -32,5 +32,6 @@ Im Ordner `python3 -m http.server 8765` starten.
 - 17.12.2026 v0.4 (Tafel): bis zu 15 Türme nebeneinander, jeder 1:1 wie auf dem iPad; Zeit 1–5 Minuten; Höhe rechnet die Tafel selbst; 16. Kind wird abgelehnt. Zum Anschauen ohne iPads: `board.html?demo`.
 - 17.12.2026 Aufgeräumt: Einsturz-Regel und alte Höhen-Meldung aus Version 1 samt 23 überholten Tests entfernt. 45 Tests, alle grün.
 - 17.12.2026 Veröffentlicht: github.com/Walteroelf/wackelturm, Seite walteroelf.github.io/wackelturm/. Auf der Übersichtsseite unter „Fragmente und in Arbeit“ eingetragen.
+- 17.12.2026 v0.5: Neues Aussehen. Startseite mit zwei großen Karten, Anmeldung in der Mitte (mit QR-Code steht der Code schon da), iPad mit Himmel, Wiese und Ablagefächern, Tafel mit großem QR-Code und Namen vor dem Start, danach Türme mit Platz 1 bis 3, Zeitbalken und „Neue Runde“.
 - 17.12.2026 v0.2: Verbindung (Tafel, QR-Code, iPad-Beitritt, Runde mit Timer, Rangliste).
 - 17.12.2026 v0.1: Spielregeln (`js/logic.js`) mit 20 Tests.

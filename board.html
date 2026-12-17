@@ -4,33 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wackelturm – Tafel</title>
-<link rel="stylesheet" href="design.css?v=4">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="design.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body class="tafel">
-  <div class="zeile kopf">
-    <div id="qrBox" class="karte-box"></div>
-    <div>
-      <div class="klein">iPad: QR-Code scannen oder Code eintippen</div>
-      <div class="code" id="code">····</div>
-      <div id="status" class="klein">verbinde …</div>
+  <div class="band"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="kopf">
+    <div class="marke"><img src="logo.svg" alt=""><span>Wackelturm</span></div>
+    <div class="mitteteil nurlauf"><div class="timer" id="timer">0:00</div><div class="zeitbalken"><i class="bewegung-erlaubt" id="zb"></i></div></div>
+    <div class="rechts">
+      <span class="codekl nurlauf" id="codeKl" title="Code zum Mitspielen"></span>
+      <button class="knopf leise nurlauf" id="ende">Stopp</button>
+      <button class="knopf nurlauf" id="nochmal" hidden>Neue Runde</button>
     </div>
-    <div class="steuer">
-      <div class="klein">Zeit in Minuten</div>
-      <div id="minuten" class="wahl">
-        <button class="knopf leise" data-m="1">1</button><button class="knopf leise" data-m="2">2</button><button class="knopf" data-m="3">3</button><button class="knopf leise" data-m="4">4</button><button class="knopf leise" data-m="5">5</button>
+  </header>
+  <div class="buehne2">
+    <canvas id="turm"></canvas>
+    <section id="start">
+      <div class="beitritt">
+        <div id="qrBox"></div>
+        <div class="rechts">
+          <div class="unter">Mit dem iPad den QR-Code scannen<br>oder diesen Code eintippen:</div>
+          <div class="code" id="code">····</div>
+          <div class="klein leise" id="status">verbinde …</div>
+          <div>
+            <div class="unter" style="font-size:22px;margin-bottom:8px">Wie viele Minuten?</div>
+            <div id="minuten" class="wahl">
+              <button class="knopf leise" data-m="1">1</button><button class="knopf leise" data-m="2">2</button><button class="knopf" data-m="3">3</button><button class="knopf leise" data-m="4">4</button><button class="knopf leise" data-m="5">5</button>
+            </div>
+          </div>
+          <div class="namen" id="namen" aria-live="polite"></div>
+          <button class="knopf gelb gross" id="start1">Start</button>
+        </div>
       </div>
-      <div class="zeile"><button class="knopf" id="start">Start</button><button class="knopf leise" id="ende">Stopp</button><span class="gross" id="timer"></span></div>
-    </div>
+    </section>
   </div>
-  <canvas id="turm"></canvas>
-  <p class="klein" id="ver">Version 0.4</p>
 
-<script src="lib/peerjs.min.js?v=4"></script>
-<script src="lib/qrcode.js?v=4"></script>
-<script src="js/common.js?v=4"></script>
-<script src="js/net.js?v=4"></script>
-<script src="js/logic.js?v=4"></script>
-<script src="js/board.js?v=4"></script>
+<script src="lib/peerjs.min.js?v=5"></script>
+<script src="lib/qrcode.js?v=5"></script>
+<script src="js/common.js?v=5"></script>
+<script src="js/net.js?v=5"></script>
+<script src="js/logic.js?v=5"></script>
+<script src="js/board.js?v=5"></script>
 </body>
 </html>

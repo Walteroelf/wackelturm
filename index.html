@@ -4,16 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wackelturm</title>
-<link rel="stylesheet" href="design.css?v=3">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="design.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
-  <h1>Wackelturm</h1>
-  <p>Wer baut den höchsten Turm?</p>
-  <div class="zeile">
-    <a class="knopf" href="board.html">Tafel</a>
-    <a class="knopf leise" href="play.html">iPad</a>
-  </div>
-  <p class="klein">Tafel zuerst öffnen. Mit dem iPad den QR-Code scannen oder den Code eintippen. Es werden keine Daten gespeichert.</p>
+  <div class="band"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main class="mitte">
+    <img class="logo" src="logo.svg" alt="">
+    <h1>Wackelturm</h1>
+    <p class="unter">Wer baut den höchsten Turm?</p>
+    <div class="kacheln">
+      <a class="kachel" href="board.html">
+        <div class="bild"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="25" rx="3"/><path d="M17 41h14M24 32v9"/></svg></div>
+        <div class="txt"><span class="titel">Tafel</span><span class="leise">Für die Lehrkraft. Hier startet die Runde.</span></div>
+      </a>
+      <a class="kachel zwei" href="play.html">
+        <div class="bild"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="4" width="30" height="40" rx="4"/><path d="M21 38h6"/></svg></div>
+        <div class="txt"><span class="titel">iPad</span><span class="leise">Für die Kinder. Mit dem Code mitspielen.</span></div>
+      </a>
+    </div>
+    <p class="klein leise">Kein Konto, kein Tracking. Es wird nichts gespeichert.</p>
+  </main>
 </body>
 </html>

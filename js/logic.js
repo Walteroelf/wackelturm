@@ -213,14 +213,20 @@
     var m = v.msg, p = room.players[m.id];
     if (p && now - p.lastAt < TOWER_MIN_GAP_MS) return false;
     if (!p) {
-      p = room.players[m.id] = { id: m.id, name: m.name, height: 0, best: 0, bestAt: now, fallen: 0, lastAt: now, blocks: [], stillSince: now };
+      p = room.players[m.id] = { id: m.id, name: m.name, height: 0, best: 0, bestAt: now, fallen: 0, lastAt: now, blocks: [], stillSince: now, bestBlocks: [] };
     } else if (moved(p.blocks, m.blocks)) {
       p.stillSince = now;
     }
     p.name = m.name; p.blocks = m.blocks; p.lastAt = now;
     p.height = heightFromBlocks(m.blocks);
-    if (now - p.stillSince >= STILL_MS && p.height > p.best) { p.best = p.height; p.bestAt = now; }
+    if (now - p.stillSince >= STILL_MS && p.height > p.best) { p.best = p.height; p.bestAt = now; p.bestBlocks = m.blocks.map(function (b) { return { i: b.i, s: b.s, x: b.x, y: b.y, a: b.a }; }); }
     return true;
+  }
+
+  // Die Steine des besten ruhigen Stands (Foto des höchsten Turms), als Kopie.
+  function bestTowerOf(room, id) {
+    var p = room.players[id];
+    return p && p.bestBlocks ? p.bestBlocks.map(function (b) { return { i: b.i, s: b.s, x: b.x, y: b.y, a: b.a }; }) : [];
   }
 
   function towerOf(room, id) {
@@ -252,7 +258,7 @@
     newRoom: newRoom, end: end, ranking: ranking, finalList: finalList,
     WORLD_W: WORLD_W, WORLD_H: WORLD_H, PLATFORM: PLATFORM, SHAPES: SHAPES, DURATIONS: DURATIONS, MAX_BLOCKS: MAX_BLOCKS, MAX_KIDS: MAX_KIDS,
     shapeAt: shapeAt, shapeParts: shapeParts, blockPolys: blockPolys, blockTop: blockTop, heightFromBlocks: heightFromBlocks,
-    validateTower: validateTower, register: register, startRound: startRound, updateTower: updateTower, towerOf: towerOf,
+    validateTower: validateTower, register: register, startRound: startRound, updateTower: updateTower, towerOf: towerOf, bestTowerOf: bestTowerOf,
     viewFor: viewFor, worldToCell: worldToCell
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

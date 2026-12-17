@@ -107,3 +107,11 @@ Die Tafel kann nicht nachrechnen, ob ein Stein wirklich so lag. Ein manipulierte
 - Die Höhe in cm ist die beste Höhe geteilt durch 10, gerundet.
 - Die Liste ändert den Raum nicht.
 
+# Version 2.2: Beste Stellung zählt (17.12.2026)
+- Gemerkt wird immer der **höchste Stand, der mindestens 1,5 Sekunden wirklich ruhig stand**. Mit ihm werden **Höhe und Stellung der Steine** zusammen gespeichert.
+- Am Ende zählt nur dieser Wert. Die Tafel zeigt **diese Stellung** (wie ein Foto des höchsten Turms), nicht den Turm, wie er am Schluss steht.
+- Ein höherer Stand, der nur kurz oder in Bewegung war, ersetzt die Stellung nicht. Ein Einsturz löscht sie nicht.
+
+## Fertig, wenn
+- `bestTowerOf(room, id)` liefert die Steine des besten ruhigen Stands (als Kopie), nach Einsturz unverändert, für unbekannte Kinder eine leere Liste.
+

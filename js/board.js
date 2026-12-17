@@ -115,7 +115,7 @@
     return out;
   }
   function drawCell(id, k, cell, rank, u) {
-    var p = room.players[id], blocks = p ? p.blocks : [], view = L.viewFor(blocks);
+    var p = room.players[id], blocks = p ? (room.phase === 'end' ? L.bestTowerOf(room, id) : p.blocks) : [], view = L.viewFor(blocks);
     var head = Math.min(112 * u, cell.h * 0.2), body = { x: cell.x, y: cell.y + head, w: cell.w, h: cell.h - head };
     var o = L.worldToCell(view, body, 0, 0), s = o.scale, rad = 14 * u;
     ctx.save(); rr(cell.x, cell.y, cell.w, cell.h, rad); ctx.clip();

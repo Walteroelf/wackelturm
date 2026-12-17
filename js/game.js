@@ -6,7 +6,7 @@
   var L = window.Wackel, M = window.Matter;
   var W = L.WORLD_W, H = L.WORLD_H, PLAT = L.PLATFORM;
   var STEP = 1000 / 60;
-  var SPAWN_X = 105;                 // bereitliegender Stein links, Vorschau rechts
+  var SPAWN_X = W - 105;             // bereitliegender Stein rechts (Rechtshänder), Vorschau links
   var GRAB_NEAR = 70;                // so nah neben dem Stein darf man ihn noch greifen (große Finger)
   var STILL_SPEED = 0.25, STILL_MS = 1500, MILESTONE = 200;   // 20 cm
 
@@ -134,11 +134,11 @@
       ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h - r);
       ctx.arcTo(x + w, y + h, x + w - r, y + h, r); ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
     }
-    function drawFigure(now) {      // kleiner Baumeister im Rand rechts, jubelt bei Meilensteinen
+    function drawFigure(now) {      // kleiner Baumeister im Rand links, jubelt bei Meilensteinen
       var cw = canvas.width, ch = canvas.height, sc = Math.min(cw, ch) / 700, m = map();
       var gutter = (cw - W * m.s) / 2; if (gutter < 90 * sc) return;
       var cheer = now < cheerUntil, wob = cheer ? Math.sin(now / 90) * 8 : 0;
-      ctx.save(); ctx.translate(cw - gutter / 2, ch - 8 * sc); ctx.scale(sc, sc);
+      ctx.save(); ctx.translate(gutter / 2, ch - 8 * sc); ctx.scale(sc, sc);
       ctx.lineWidth = 4; ctx.strokeStyle = '#0D2B4E'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       function r(px, py, w, h, c) { ctx.fillStyle = c; ctx.fillRect(px, py, w, h); ctx.strokeRect(px, py, w, h); }
       r(-22, -90, 44, 60, '#4DB2E6'); r(-22, -30, 18, 30, '#0D2B4E'); r(4, -30, 18, 30, '#0D2B4E');
@@ -167,13 +167,13 @@
       ctx.fillRect(PLAT.x1 + 20, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4); ctx.fillRect(PLAT.x2 - 36, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4);
       if (active && !full) {
         ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9C1C8'; ctx.lineWidth = 3 / m.s;      // Ablagefächer
-        rr(12, spawnY() - 100, 186, 200, 16); ctx.fill(); ctx.stroke();
-        rr(W - 150, spawnY() - 70, 120, 140, 14); ctx.fill(); ctx.stroke();
-        rr(W - 150, spawnY() + 90, 120, 140, 14); ctx.fill(); ctx.stroke();
+        rr(W - 198, spawnY() - 100, 186, 200, 16); ctx.fill(); ctx.stroke();
+        rr(30, spawnY() - 70, 120, 140, 14); ctx.fill(); ctx.stroke();
+        rr(30, spawnY() + 90, 120, 140, 14); ctx.fill(); ctx.stroke();
         if (!held) {                               // der bereitliegende Stein
           WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI), x: SPAWN_X, y: spawnY(), a: 0 }], outline);
           if (!everGrabbed) {                      // Hilfe als Bild: gestrichelter Weg vom Stein zur Platte, Punkt wandert
-            var t = (now % 1800) / 1800, x0 = SPAWN_X + 20, y0 = spawnY(), x1 = PLAT.x1 + 40, y1 = PLAT.top - 140;
+            var t = (now % 1800) / 1800, x0 = SPAWN_X - 20, y0 = spawnY(), x1 = PLAT.x2 - 40, y1 = PLAT.top - 140;
             ctx.strokeStyle = '#0067B1'; ctx.lineWidth = 6 / m.s; ctx.setLineDash([16 / m.s, 14 / m.s]);
             ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
             ctx.fillStyle = '#FFD100'; ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 4 / m.s;
@@ -181,7 +181,7 @@
           }
         }
         [held ? 0 : 1, held ? 1 : 2].forEach(function (k, n) {      // die nächsten zwei klein rechts
-          ctx.save(); ctx.translate(W - 90, spawnY() + n * 160); ctx.scale(0.5, 0.5);
+          ctx.save(); ctx.translate(90, spawnY() + n * 160); ctx.scale(0.5, 0.5);
           WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI + k), x: 0, y: 0, a: 0 }], outline * 1.5); ctx.restore();
         });
       }

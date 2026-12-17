@@ -16,3 +16,11 @@ input[type=text]{ font:inherit; font-size:28px; padding:8px 12px; border:var(--r
 input[type=range]{ width:100%; }
 .gross{ font-size:48px; font-weight:700; }
 canvas{ display:block; touch-action:none; border:var(--rand-breite) solid var(--dunkelblau); border-radius:var(--rundung); background:var(--hg); }
+/* Tafel (Version 2) */
+.tafel{ padding:12px 20px; }
+.tafel .kopf{ gap:28px; margin:0 0 8px; flex-wrap:nowrap; }
+.tafel #qrBox{ padding:6px; } .tafel #qrBox canvas{ width:120px; height:120px; }
+.tafel .code{ font-size:44px; }
+.steuer .wahl{ display:flex; gap:8px; margin:4px 0 8px; }
+.steuer .wahl .knopf{ min-width:56px; padding:6px 14px; }
+#turm{ width:100%; }

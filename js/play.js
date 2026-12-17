@@ -52,7 +52,7 @@
       onData: function (d) {
         if (!d || typeof d !== 'object') return;
         if (d.t === 'full') { refused = 'Der Raum ist voll.'; game.stop(); info(); }
-        else if (d.t === 'phase' && typeof d.phase === 'string') setPhase(d.phase, +d.endsAt || 0, d.seed | 0);
+        else if (d.t === 'phase' && typeof d.phase === 'string') setPhase(d.phase, Date.now() + (+d.left || 0), d.seed | 0);
       }
     });
     info();

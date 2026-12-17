@@ -121,3 +121,10 @@ Die Tafel kann nicht nachrechnen, ob ein Stein wirklich so lag. Ein manipulierte
 - Ist der Balken voll, zählt die neue Höhe als **Rekord**: kurzes „Rekord!“ und ein Rekordstrich (gelb) im Spielfeld. Die Zahl oben zeigt den **Rekord**, nicht die schwankende aktuelle Höhe.
 - Entscheidend bleibt die Tafel: Sie berechnet den Rekord mit denselben Grenzen selbst.
 
+
+---
+
+# Ideen für die nächste Ausbaustufe (nur Fragen, noch nichts gebaut, 17.12.2026)
+1. Wie sieht eine **Tastersteuerung** für den Wackelturm aus?
+2. Wie sieht eine **Augensteuerung** aus?
+3. Gibt es **weitere Spiele** nach diesem Prinzip, sodass es am Anfang eine **Spielauswahl** gibt?

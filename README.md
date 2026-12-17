@@ -28,7 +28,8 @@ Im Ordner `python3 -m http.server 8765` starten.
 
 ## Änderungsprotokoll
 - 17.12.2026 v0.3: Turmspiel mit Matter.js. Höhe und Einsturz in `logic.js`, 27 Tests. Startseite, README mit Veröffentlichungs-Anleitung.
-- 17.12.2026 v0.4 (iPad): Stein greifen, ziehen, loslassen (Physik wie am Finger), unbegrenzter Vorrat, gleiche Steine für alle, Vorschau, Baumeister-Figur. Regeln in `logic.js` (68 Tests). Zum Üben ohne Tafel: `play.html?solo`.
+- 17.12.2026 v0.4 (iPad): Stein greifen, ziehen, loslassen (Physik wie am Finger), unbegrenzter Vorrat, gleiche Steine für alle, Vorschau, Baumeister-Figur. Regeln in `logic.js`. Zum Üben ohne Tafel: `play.html?solo`.
 - 17.12.2026 v0.4 (Tafel): bis zu 15 Türme nebeneinander, jeder 1:1 wie auf dem iPad; Zeit 1–5 Minuten; Höhe rechnet die Tafel selbst; 16. Kind wird abgelehnt. Zum Anschauen ohne iPads: `board.html?demo`.
+- 17.12.2026 Aufgeräumt: Einsturz-Regel und alte Höhen-Meldung aus Version 1 samt 23 überholten Tests entfernt. 45 Tests, alle grün.
 - 17.12.2026 v0.2: Verbindung (Tafel, QR-Code, iPad-Beitritt, Runde mit Timer, Rangliste).
 - 17.12.2026 v0.1: Spielregeln (`js/logic.js`) mit 20 Tests.

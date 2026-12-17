@@ -6,10 +6,6 @@
   var MAX_HEIGHT = 2000;     // größte erlaubte Höhe (Spiel-Einheiten)
   var MAX_NAME = 12;         // Zeichen
   var MAX_ID = 40;           // Zeichen
-  var MAX_FALLEN = 1000;
-  var SETTLED_SPEED = 0.5;   // darunter gilt ein Block als ruhend
-  var COLLAPSE_MIN_PEAK = 150;
-  var MIN_GAP_MS = 50;       // pro Gerät: Nachrichten näher beieinander werden ignoriert
 
   // Version 2 (Ziehen und Ablegen)
   var WORLD_W = 800, WORLD_H = 1000;                      // Spielfeld in Spiel-Einheiten (10 Einheiten = 1 cm)
@@ -41,57 +37,13 @@
     return t === '' ? null : t;
   }
 
-  function isCount(n) {
-    return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= 0 && n <= MAX_FALLEN;
-  }
-
-  // Prüft eine Nachricht { id, name, height, fallen } von einem iPad. Glaubt dem Absender nichts.
-  function validateMessage(m) {
-    if (!m || typeof m !== 'object' || Array.isArray(m)) return { ok: false };
-    if (typeof m.id !== 'string' || m.id.length < 1 || m.id.length > MAX_ID) return { ok: false };
-    var name = sanitizeName(m.name);
-    if (name === null) return { ok: false };
-    var h = m.height;
-    if (typeof h !== 'number' || !isFinite(h) || h < 0 || h > MAX_HEIGHT) return { ok: false };
-    var fallen = m.fallen === undefined ? 0 : m.fallen;
-    if (!isCount(fallen)) return { ok: false };
-    return { ok: true, msg: { id: m.id, name: name, height: h, fallen: fallen } };
-  }
-
   function newRoom() {
     return { phase: 'wait', startedAt: null, endsAt: null, seed: null, roster: Object.create(null), players: Object.create(null) };
-  }
-
-  // Start einer Runde: alle Einträge beginnen neu.
-  function start(room, now) {
-    room.phase = 'run';
-    room.startedAt = now;
-    room.players = Object.create(null);
-    return room;
   }
 
   function end(room) {
     room.phase = 'end';
     return room;
-  }
-
-  // Nimmt eine Nachricht an. Nur während der Runde, nur gültige, nicht zu häufige.
-  function update(room, raw, now) {
-    if (room.phase !== 'run') return false;
-    var v = validateMessage(raw);
-    if (!v.ok) return false;
-    var m = v.msg;
-    var p = room.players[m.id];
-    if (p && now - p.lastAt <= MIN_GAP_MS) return false;
-    if (!p) {
-      p = room.players[m.id] = { id: m.id, name: m.name, height: 0, best: 0, bestAt: now, fallen: 0, lastAt: now };
-    }
-    p.name = m.name;
-    p.height = m.height;
-    p.fallen = m.fallen;
-    p.lastAt = now;
-    if (m.height > p.best) { p.best = m.height; p.bestAt = now; }
-    return true;
   }
 
   // Rangliste: beste Höhe zuerst, bei Gleichstand der früher erreichte Wert.
@@ -102,25 +54,6 @@
     }).sort(function (a, b) {
       return (b.best - a.best) || (a.bestAt - b.bestAt);
     });
-  }
-
-  // Höhe des Turms: Abstand der Plattform-Oberkante zum höchsten ruhenden Block.
-  // blocks: [{ top, speed }], y wächst nach unten. Fallende Blöcke (schnell) und abgestürzte zählen nicht.
-  function towerHeight(blocks, platformTop) {
-    var best = 0;
-    (blocks || []).forEach(function (b) {
-      if (!b || typeof b.top !== 'number' || !isFinite(b.top)) return;
-      if (typeof b.speed !== 'number' || !isFinite(b.speed) || b.speed >= SETTLED_SPEED) return;
-      if (b.top >= platformTop) return;
-      var h = platformTop - b.top;
-      if (h > best) best = h;
-    });
-    return Math.min(MAX_HEIGHT, Math.round(best));
-  }
-
-  // Einsturz: ein Turm mit Spitze ab 150, der unter die Hälfte seiner Spitze sinkt.
-  function hasCollapsed(peak, height) {
-    return peak >= COLLAPSE_MIN_PEAK && height < peak * 0.5;
   }
 
   // ======================= Version 2 =======================
@@ -305,10 +238,9 @@
   }
 
   var api = {
-    MAX_HEIGHT: MAX_HEIGHT, MAX_NAME: MAX_NAME, MIN_GAP_MS: MIN_GAP_MS,
-    sanitizeName: sanitizeName, validateMessage: validateMessage,
-    towerHeight: towerHeight, hasCollapsed: hasCollapsed,
-    newRoom: newRoom, start: start, end: end, update: update, ranking: ranking,
+    MAX_HEIGHT: MAX_HEIGHT, MAX_NAME: MAX_NAME, 
+    sanitizeName: sanitizeName,
+    newRoom: newRoom, end: end, ranking: ranking,
     WORLD_W: WORLD_W, WORLD_H: WORLD_H, PLATFORM: PLATFORM, SHAPES: SHAPES, DURATIONS: DURATIONS, MAX_BLOCKS: MAX_BLOCKS, MAX_KIDS: MAX_KIDS,
     shapeAt: shapeAt, shapeParts: shapeParts, blockPolys: blockPolys, blockTop: blockTop, heightFromBlocks: heightFromBlocks,
     validateTower: validateTower, register: register, startRound: startRound, updateTower: updateTower, towerOf: towerOf,

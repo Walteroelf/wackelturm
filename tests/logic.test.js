@@ -58,8 +58,8 @@ test('V2 Folge: andere Samen ergeben eine andere Folge', () => {
   for (let i = 0; i < 100; i++) if (L.shapeAt(1, i) !== L.shapeAt(2, i)) verschieden++;
   assert.ok(verschieden > 30, 'nur ' + verschieden + ' von 100 verschieden');
 });
-test('V2 Folge: nur die 6 erlaubten Formen, alle kommen vor', () => {
-  const erlaubt = ['balken', 'quadrat', 'l', 't', 'kreuz', 'dach'];
+test('V2 Folge: nur die 4 erlaubten Formen (einfache Rechtecke), alle kommen vor', () => {
+  const erlaubt = ['balken', 'quadrat', 'platte', 'saeule'];
   const zaehler = {};
   for (let i = 0; i < 600; i++) {
     const s = L.shapeAt(SEED, i);
@@ -68,10 +68,10 @@ test('V2 Folge: nur die 6 erlaubten Formen, alle kommen vor', () => {
   }
   erlaubt.forEach(f => assert.ok(zaehler[f] >= 50, f + ' kommt nur ' + (zaehler[f] || 0) + 'x vor'));
 });
-test('V2 Formen: jede Form hat Teile mit positiver Größe', () => {
-  ['balken', 'quadrat', 'l', 't', 'kreuz', 'dach'].forEach(f => {
+test('V2 Formen: jede Form ist ein einziges Rechteck mit positiver Größe', () => {
+  ['balken', 'quadrat', 'platte', 'saeule'].forEach(f => {
     const parts = L.shapeParts(f);
-    assert.ok(parts.length >= 1);
+    assert.strictEqual(parts.length, 1);
     parts.forEach(p => assert.ok(p.w > 0 && p.h > 0));
   });
 });
@@ -123,7 +123,7 @@ test('V2 Nachricht: unbekannte Form wird abgelehnt', () => {
 });
 test('V2 Nachricht: Form passt nicht zur Nummer in der gemeinsamen Folge', () => {
   const b = aufPlatte(0);
-  b.s = ['balken', 'quadrat', 'l', 't', 'kreuz', 'dach'].filter(f => f !== L.shapeAt(SEED, 0))[0];
+  b.s = ['balken', 'quadrat', 'platte', 'saeule'].filter(f => f !== L.shapeAt(SEED, 0))[0];
   assert.strictEqual(L.validateTower(towerMsg('a1', 'Tom', [b]), SEED).ok, false);
 });
 test('V2 Nachricht: Zahlen außerhalb des Spielfelds, NaN, Unendlich, Text werden abgelehnt', () => {

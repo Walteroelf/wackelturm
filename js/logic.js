@@ -18,16 +18,15 @@
   var TOUCH_EPS = 4;         // Abstand, bis zu dem sich Steine noch "berühren"
   var VIEW_MARGIN = 150;     // Luft über dem höchsten Stein
   var DURATIONS = [1, 2, 3, 4, 5];     // Minuten
-  var SHAPES = ['balken', 'quadrat', 'l', 't', 'kreuz', 'dach'];
+  var SHAPES = ['balken', 'quadrat', 'platte', 'saeule'];
   // Teile je Form als Rechtecke, Mitte relativ zur Mitte des Steins
   var PARTS = {
     balken:  [{ x: 0, y: 0, w: 160, h: 40 }],
     quadrat: [{ x: 0, y: 0, w: 80, h: 80 }],
-    l:       [{ x: -20, y: 0, w: 40, h: 120 }, { x: 20, y: 40, w: 40, h: 40 }],
-    t:       [{ x: 0, y: -40, w: 120, h: 40 }, { x: 0, y: 20, w: 40, h: 80 }],
-    kreuz:   [{ x: 0, y: 0, w: 120, h: 40 }, { x: 0, y: 0, w: 40, h: 120 }],
-    dach:    [{ x: 0, y: 20, w: 120, h: 40 }, { x: 0, y: -20, w: 60, h: 40 }]
+    platte:  [{ x: 0, y: 0, w: 120, h: 40 }],
+    saeule:  [{ x: 0, y: 0, w: 40, h: 120 }]
   };
+
 
   // Name: nur Text, höchstens 12 Zeichen, keine spitzen Klammern, keine Steuerzeichen.
   function sanitizeName(s) {

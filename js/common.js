@@ -31,7 +31,7 @@ window.WT = window.WT || {};
   };
 
   // Farben der Steine (Olympia-Palette) und gemeinsames Zeichnen: iPad und Tafel benutzen dieselbe Funktion.
-  WT.SHAPE_COLORS = { balken: '#4DB2E6', quadrat: '#FFD100', l: '#46A84A', t: '#F39200', kreuz: '#A6D27A', dach: '#B9C1C8' };
+  WT.SHAPE_COLORS = { balken: '#4DB2E6', quadrat: '#FFD100', platte: '#46A84A', saeule: '#F39200' };
   // ctx ist schon auf Spielfeld-Einheiten umgerechnet (translate + scale). outline = Strichstärke in Einheiten.
   WT.drawBlocks = function (ctx, blocks, outline) {
     var L = window.Wackel;

@@ -6,14 +6,14 @@
   var L = window.Wackel, M = window.Matter;
   var W = L.WORLD_W, H = L.WORLD_H, PLAT = L.PLATFORM;
   var STEP = 1000 / 60;
-  var SPAWN_X = W - 125;             // bereitliegender Stein rechts (Rechtshänder), Vorschau links
+  var SPAWN_X = W - 160;             // bereitliegender Stein rechts (Rechtshänder), Vorschau links
   var GRAB_NEAR = 70;                // so nah neben dem Stein darf man ihn noch greifen (große Finger)
   var STILL_SPEED = 0.25, STILL_MS = 1500, MILESTONE = 200;   // 20 cm
 
   WT.createGame = function (canvas, cb) {
     var ctx = canvas.getContext('2d');
     var engine = M.Engine.create({ gravity: { y: 0.65 }, positionIterations: 14, velocityIterations: 10 });
-    var platform = M.Bodies.rectangle((PLAT.x1 + PLAT.x2) / 2, PLAT.top + PLAT.h / 2, PLAT.x2 - PLAT.x1, PLAT.h, { isStatic: true, friction: 1, frictionStatic: 3 });
+    var platform = M.Bodies.rectangle((PLAT.x1 + PLAT.x2) / 2, PLAT.top + PLAT.h / 2, PLAT.x2 - PLAT.x1, PLAT.h, { isStatic: true, friction: 0.7, frictionStatic: 1.5 });
     M.Composite.add(engine.world, platform);
 
     var seed = 1, nextI = 0, active = false;
@@ -30,9 +30,9 @@
     // ---- Steine ----
     function makeBody(shape, ox, oy) {
       var parts = L.shapeParts(shape).map(function (p) {
-        return M.Bodies.rectangle(p.x, p.y, p.w, p.h, { friction: 1, frictionStatic: 3, restitution: 0 });
+        return M.Bodies.rectangle(p.x, p.y, p.w, p.h, { friction: 0.7, frictionStatic: 1.5, restitution: 0 });
       });
-      var body = M.Body.create({ parts: parts, friction: 1, frictionStatic: 3, restitution: 0, density: 0.002, frictionAir: 0.03 });
+      var body = M.Body.create({ parts: parts, friction: 0.7, frictionStatic: 1.5, restitution: 0, density: 0.002, frictionAir: 0.03 });
       var off = { x: -body.position.x, y: -body.position.y };    // Ursprung (0|0) minus Schwerpunkt
       M.Body.setPosition(body, { x: ox - off.x, y: oy - off.y });
       return { body: body, off: off };
@@ -41,7 +41,7 @@
       var c = Math.cos(b.body.angle), s = Math.sin(b.body.angle);
       return { x: b.body.position.x + b.off.x * c - b.off.y * s, y: b.body.position.y + b.off.x * s + b.off.y * c };
     }
-    function spawnY() { return view.top + 130; }
+    function spawnY() { return view.top + 160; }
     function reported(b) { var o = origin(b); return { i: b.i, s: b.s, x: o.x, y: o.y, a: b.body.angle }; }
 
     // ---- Umrechnung Bildschirm <-> Spielfeld ----
@@ -167,7 +167,7 @@
       ctx.fillRect(PLAT.x1 + 20, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4); ctx.fillRect(PLAT.x2 - 36, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4);
       if (active && !full) {
         ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9C1C8'; ctx.lineWidth = 3 / m.s;      // Ablagefächer
-        rr(W - 244, spawnY() - 110, 232, 220, 16); ctx.fill(); ctx.stroke();
+        rr(W - 312, spawnY() - 135, 300, 270, 16); ctx.fill(); ctx.stroke();
         rr(30, spawnY() - 70, 120, 140, 14); ctx.fill(); ctx.stroke();
         rr(30, spawnY() + 90, 120, 140, 14); ctx.fill(); ctx.stroke();
         if (!held) {                               // der bereitliegende Stein

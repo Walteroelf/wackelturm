@@ -1,0 +1,4 @@
+.env
+config.php
+sso-config.php
+.DS_Store

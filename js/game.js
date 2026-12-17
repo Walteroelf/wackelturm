@@ -6,7 +6,7 @@
   var L = window.Wackel, M = window.Matter;
   var W = L.WORLD_W, H = L.WORLD_H, PLAT = L.PLATFORM;
   var STEP = 1000 / 60;
-  var SPAWN_X = W - 105;             // bereitliegender Stein rechts (Rechtshänder), Vorschau links
+  var SPAWN_X = W - 125;             // bereitliegender Stein rechts (Rechtshänder), Vorschau links
   var GRAB_NEAR = 70;                // so nah neben dem Stein darf man ihn noch greifen (große Finger)
   var STILL_SPEED = 0.25, STILL_MS = 1500, MILESTONE = 200;   // 20 cm
 
@@ -167,7 +167,7 @@
       ctx.fillRect(PLAT.x1 + 20, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4); ctx.fillRect(PLAT.x2 - 36, PLAT.top + PLAT.h, 16, gy - PLAT.top - PLAT.h + 4);
       if (active && !full) {
         ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#B9C1C8'; ctx.lineWidth = 3 / m.s;      // Ablagefächer
-        rr(W - 198, spawnY() - 100, 186, 200, 16); ctx.fill(); ctx.stroke();
+        rr(W - 244, spawnY() - 110, 232, 220, 16); ctx.fill(); ctx.stroke();
         rr(30, spawnY() - 70, 120, 140, 14); ctx.fill(); ctx.stroke();
         rr(30, spawnY() + 90, 120, 140, 14); ctx.fill(); ctx.stroke();
         if (!held) {                               // der bereitliegende Stein
@@ -181,7 +181,7 @@
           }
         }
         [held ? 0 : 1, held ? 1 : 2].forEach(function (k, n) {      // die nächsten zwei klein rechts
-          ctx.save(); ctx.translate(90, spawnY() + n * 160); ctx.scale(0.5, 0.5);
+          ctx.save(); ctx.translate(90, spawnY() + n * 160); ctx.scale(0.4, 0.4);
           WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI + k), x: 0, y: 0, a: 0 }], outline * 1.5); ctx.restore();
         });
       }

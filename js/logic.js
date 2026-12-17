@@ -9,7 +9,7 @@
 
   // Version 2 (Ziehen und Ablegen)
   var WORLD_W = 800, WORLD_H = 1000;                      // Spielfeld in Spiel-Einheiten (10 Einheiten = 1 cm)
-  var PLATFORM = { x1: 290, x2: 510, top: 900, h: 30 };   // Bauplatte
+  var PLATFORM = { x1: 260, x2: 540, top: 900, h: 30 };   // Bauplatte
   var MAX_BLOCKS = 60;       // Steine pro Nachricht
   var MAX_KIDS = 15;         // Kinder pro Raum
   var TOWER_MIN_GAP_MS = 100;
@@ -21,10 +21,10 @@
   var SHAPES = ['balken', 'quadrat', 'platte', 'saeule'];
   // Teile je Form als Rechtecke, Mitte relativ zur Mitte des Steins
   var PARTS = {
-    balken:  [{ x: 0, y: 0, w: 160, h: 40 }],
-    quadrat: [{ x: 0, y: 0, w: 80, h: 80 }],
-    platte:  [{ x: 0, y: 0, w: 120, h: 40 }],
-    saeule:  [{ x: 0, y: 0, w: 40, h: 120 }]
+    balken:  [{ x: 0, y: 0, w: 224, h: 56 }],
+    quadrat: [{ x: 0, y: 0, w: 112, h: 112 }],
+    platte:  [{ x: 0, y: 0, w: 168, h: 56 }],
+    saeule:  [{ x: 0, y: 0, w: 56, h: 168 }]
   };
 
 

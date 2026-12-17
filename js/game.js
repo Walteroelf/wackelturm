@@ -1,91 +1,205 @@
 'use strict';
-/* Turmspiel (Matter.js): Ein Block schwingt oben hin und her, Tippen lässt ihn fallen.
-   Höhe und Einsturz kommen aus logic.js (getestet). Hier nur Physik und Zeichnen. */
+/* Turmspiel Version 2 (Matter.js): Stein mit dem Finger greifen, ziehen, loslassen. Der Stein hängt am Berührungspunkt
+   und schwingt und kippt nach der Physik mit. Steinfolge, Höhe und Ausschnitt kommen aus logic.js (getestet).
+   Hier nur Physik, Greifen und Zeichnen. */
 (function (WT) {
   var L = window.Wackel, M = window.Matter;
-  var WORLD_W = 800, WORLD_H = 1000, PLAT_TOP = 900, PLAT_W = 220, PLAT_H = 30;
-  var COLORS = ['#4DB2E6', '#46A84A', '#FFD100', '#F39200', '#A6D27A', '#B9C1C8'];
-  var COOLDOWN = 700;
+  var W = L.WORLD_W, H = L.WORLD_H, PLAT = L.PLATFORM;
+  var STEP = 1000 / 60;
+  var SPAWN_X = 105;                 // bereitliegender Stein links, Vorschau rechts
+  var GRAB_NEAR = 70;                // so nah neben dem Stein darf man ihn noch greifen (große Finger)
+  var STILL_SPEED = 0.25, STILL_MS = 1500, MILESTONE = 200;   // 20 cm
 
   WT.createGame = function (canvas, cb) {
     var ctx = canvas.getContext('2d');
-    var engine = M.Engine.create({ gravity: { y: 1 } });
-    var platform = M.Bodies.rectangle(WORLD_W / 2, PLAT_TOP + PLAT_H / 2, PLAT_W, PLAT_H, { isStatic: true, friction: 1 });
+    var engine = M.Engine.create({ gravity: { y: 1 }, positionIterations: 10, velocityIterations: 8 });
+    var platform = M.Bodies.rectangle((PLAT.x1 + PLAT.x2) / 2, PLAT.top + PLAT.h / 2, PLAT.x2 - PLAT.x1, PLAT.h, { isStatic: true, friction: 1 });
     M.Composite.add(engine.world, platform);
-    var blocks = [], next = newSpec(), t0 = performance.now(), lastDrop = 0;
-    var peak = 0, height = 0, active = false, visibleH = WORLD_H;
 
-    function newSpec() {
-      return { w: 70 + Math.floor(Math.random() * 90), h: 30 + Math.floor(Math.random() * 30), c: COLORS[Math.floor(Math.random() * COLORS.length)] };
-    }
-    function swingX() {
-      var half = (WORLD_W / 2 - 120);
-      return WORLD_W / 2 + Math.sin((performance.now() - t0) / 2200 * Math.PI * 2) * half;
-    }
-    function swingY() { return WORLD_H - visibleH + 70; }
+    var seed = 1, nextI = 0, active = false;
+    var blocks = [];          // { i, s, body, off }  off = Ursprung minus Schwerpunkt (ungedreht)
+    var held = null, grab = null, pointer = null;
+    var best = 0, stillSince = 0, lastCheer = 0, cheerUntil = 0, everGrabbed = false, full = false;
+    var view = L.viewFor([]), viewNow = view.top;
 
-    function reset() {
-      blocks.forEach(function (b) { M.Composite.remove(engine.world, b); });
-      blocks = []; peak = 0; height = 0; next = newSpec();
+    function clear() {
+      blocks.forEach(function (b) { M.Composite.remove(engine.world, b.body); });
+      blocks = []; release(); nextI = 0; best = 0; stillSince = performance.now(); lastCheer = 0; full = false;
     }
-    function drop() {
-      var now = performance.now();
-      if (!active || now - lastDrop < COOLDOWN) return;
-      lastDrop = now;
-      var b = M.Bodies.rectangle(swingX(), swingY(), next.w, next.h,
-        { friction: 0.8, restitution: 0, density: 0.002, frictionAir: 0.01, plugin: { c: next.c } });
-      M.Composite.add(engine.world, b); blocks.push(b); next = newSpec();
-    }
-    canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); drop(); });
 
-    function measure() {
-      var info = blocks.map(function (b) { return { top: b.bounds.min.y, speed: b.speed }; });
-      height = L.towerHeight(info, PLAT_TOP);
-      if (height > peak) peak = height;
-      if (L.hasCollapsed(peak, height)) { reset(); cb && cb.onCollapse && cb.onCollapse(); }
-      // abgestürzte Blöcke entfernen
+    // ---- Steine ----
+    function makeBody(shape, ox, oy) {
+      var parts = L.shapeParts(shape).map(function (p) {
+        return M.Bodies.rectangle(p.x, p.y, p.w, p.h, { friction: 0.8, restitution: 0 });
+      });
+      var body = M.Body.create({ parts: parts, friction: 0.8, restitution: 0, density: 0.002, frictionAir: 0.015 });
+      var off = { x: -body.position.x, y: -body.position.y };    // Ursprung (0|0) minus Schwerpunkt
+      M.Body.setPosition(body, { x: ox - off.x, y: oy - off.y });
+      return { body: body, off: off };
+    }
+    function origin(b) {
+      var c = Math.cos(b.body.angle), s = Math.sin(b.body.angle);
+      return { x: b.body.position.x + b.off.x * c - b.off.y * s, y: b.body.position.y + b.off.x * s + b.off.y * c };
+    }
+    function spawnY() { return view.top + 130; }
+    function reported(b) { var o = origin(b); return { i: b.i, s: b.s, x: o.x, y: o.y, a: b.body.angle }; }
+
+    // ---- Umrechnung Bildschirm <-> Spielfeld ----
+    function map() {
+      var s = Math.min(canvas.width / W, canvas.height / (H - viewNow));
+      return { s: s, ox: canvas.width / 2 - W / 2 * s, oy: canvas.height - H * s };
+    }
+    function toWorld(e) {
+      var r = canvas.getBoundingClientRect(), k = canvas.width / r.width, m = map();
+      return { x: Math.max(0, Math.min(W, ((e.clientX - r.left) * k - m.ox) / m.s)),
+               y: Math.max(view.top, Math.min(H, ((e.clientY - r.top) * k - m.oy) / m.s)) };
+    }
+
+    // ---- Greifen ----
+    function release() {
+      if (grab) M.Composite.remove(engine.world, grab);
+      grab = null; held = null;
+    }
+    function nearestPart(polys, pt) {              // Mitte des nächsten Teils und Abstand
+      var res = null;
+      polys.forEach(function (pl) {
+        var cx = (pl[0].x + pl[2].x) / 2, cy = (pl[0].y + pl[2].y) / 2, d = Math.hypot(cx - pt.x, cy - pt.y);
+        if (!res || d < res.d) res = { x: cx, y: cy, d: d };
+      });
+      return res;
+    }
+    function inside(polys, pt) { return polys.some(function (pl) { return M.Vertices.contains(pl, pt); }); }
+    function attach(b, pt) {
+      var cur = b.body, c = Math.cos(-cur.angle), s = Math.sin(-cur.angle), dx = pt.x - cur.position.x, dy = pt.y - cur.position.y;
+      grab = M.Constraint.create({ pointA: { x: pt.x, y: pt.y }, bodyB: cur, pointB: { x: dx * c - dy * s, y: dx * s + dy * c },
+        stiffness: 0.12, damping: 0.08, length: 0 });
+      M.Composite.add(engine.world, grab); held = b;
+    }
+    function tryGrab(polys, pt) {                  // gibt den Greifpunkt zurück oder null
+      if (inside(polys, pt)) return pt;
+      var np = nearestPart(polys, pt);
+      return np && np.d < GRAB_NEAR ? { x: np.x, y: np.y } : null;
+    }
+    function down(e) {
+      e.preventDefault();
+      if (!active || held || full) return;
+      var pt = toWorld(e); pointer = pt;
+      var shape = L.shapeAt(seed, nextI);
+      var g = tryGrab(L.blockPolys({ s: shape, x: SPAWN_X, y: spawnY(), a: 0 }), pt);
+      if (g) {                                     // der bereitliegende Stein entsteht erst beim Greifen
+        var mb = makeBody(shape, SPAWN_X, spawnY()), b = { i: nextI, s: shape, body: mb.body, off: mb.off, releasedAt: 0 };
+        M.Composite.add(engine.world, mb.body); blocks.push(b); nextI++; everGrabbed = true;
+        attach(b, g);
+      } else {                                     // oder den zuletzt abgelegten Stein gleich wieder aufnehmen
+        var last = blocks[blocks.length - 1];
+        if (last && performance.now() - last.releasedAt < 1200) {
+          var g2 = tryGrab(L.blockPolys(reported(last)), pt);
+          if (g2) attach(last, g2);
+        }
+      }
+      if (held && canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } }
+    }
+    function move(e) { if (held) { pointer = toWorld(e); grab.pointA = { x: pointer.x, y: pointer.y }; } }
+    function up() { if (held) { held.releasedAt = performance.now(); release(); } }
+    canvas.addEventListener('pointerdown', down);
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+
+    // ---- Messen ----
+    function measure(now) {
       blocks = blocks.filter(function (b) {
-        if (b.position.y > WORLD_H + 300) { M.Composite.remove(engine.world, b); return false; }
+        var o = origin(b);
+        if (o.y > H + 250 || o.x < 0 || o.x > W) {     // von der Platte gefallen: weg
+          if (held === b) release();
+          M.Composite.remove(engine.world, b.body); return false;
+        }
         return true;
       });
-      var top = blocks.reduce(function (m, b) { return Math.min(m, b.bounds.min.y); }, PLAT_TOP);
-      visibleH = Math.max(WORLD_H, PLAT_TOP - top + 400);
-      cb && cb.onHeight && cb.onHeight(height);
+      var list = blocks.map(reported);
+      view = L.viewFor(list);
+      var moving = !!held || blocks.some(function (b) { return b.body.speed > STILL_SPEED || Math.abs(b.body.angularSpeed) > 0.01; });
+      if (moving) stillSince = now;
+      var h = L.heightFromBlocks(list);
+      if (active && now - stillSince >= STILL_MS && h > best) {
+        best = h;
+        if (best - lastCheer >= MILESTONE) { lastCheer = best - best % MILESTONE; cheerUntil = now + 1800; }
+        cb && cb.onHeight && cb.onHeight(best);
+      }
+      full = blocks.length >= L.MAX_BLOCKS;
     }
 
-    function draw() {
-      var W = canvas.width, H = canvas.height, s = Math.min(W / WORLD_W, H / visibleH);
-      ctx.fillStyle = '#EEF5FA'; ctx.fillRect(0, 0, W, H);
-      ctx.save();
-      ctx.translate(W / 2 - WORLD_W / 2 * s, H - WORLD_H * s); ctx.scale(s, s);
-      ctx.lineWidth = 3 / s; ctx.strokeStyle = '#0D2B4E';
-      function poly(b, fill) {
-        ctx.beginPath(); b.vertices.forEach(function (v, i) { i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y); });
-        ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke();
-      }
-      poly(platform, '#0D2B4E');
-      blocks.forEach(function (b) { poly(b, b.plugin.c); });
-      // schwingender Block
-      if (active) {
-        var x = swingX(), y = swingY();
-        ctx.fillStyle = next.c; ctx.fillRect(x - next.w / 2, y - next.h / 2, next.w, next.h); ctx.strokeRect(x - next.w / 2, y - next.h / 2, next.w, next.h);
-        ctx.setLineDash([8 / s, 8 / s]); ctx.beginPath(); ctx.moveTo(x, y + next.h / 2); ctx.lineTo(x, PLAT_TOP); ctx.stroke(); ctx.setLineDash([]);
-      }
+    // ---- Zeichnen ----
+    function drawFigure(now) {      // kleiner Baumeister im Rand rechts, jubelt bei Meilensteinen
+      var cw = canvas.width, ch = canvas.height, sc = Math.min(cw, ch) / 700, m = map();
+      var gutter = (cw - W * m.s) / 2; if (gutter < 90 * sc) return;
+      var cheer = now < cheerUntil, wob = cheer ? Math.sin(now / 90) * 8 : 0;
+      ctx.save(); ctx.translate(cw - gutter / 2, ch - 30 * sc); ctx.scale(sc, sc);
+      ctx.lineWidth = 4; ctx.strokeStyle = '#0D2B4E'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      function r(px, py, w, h, c) { ctx.fillStyle = c; ctx.fillRect(px, py, w, h); ctx.strokeRect(px, py, w, h); }
+      r(-22, -90, 44, 60, '#4DB2E6'); r(-22, -30, 18, 30, '#0D2B4E'); r(4, -30, 18, 30, '#0D2B4E');
+      ctx.beginPath(); ctx.arc(0, -112 + wob, 22, 0, 7); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -118 + wob, 24, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FFD100'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0D2B4E'; ctx.fillRect(-9, -112 + wob, 4, 4); ctx.fillRect(5, -112 + wob, 4, 4);
+      ctx.beginPath(); ctx.moveTo(-22, -84); ctx.lineTo(-42, cheer ? -128 + wob : -50);
+      ctx.moveTo(22, -84); ctx.lineTo(42, cheer ? -128 - wob : -50); ctx.stroke();
       ctx.restore();
     }
+    function draw(now) {
+      var cw = canvas.width, ch = canvas.height, m = map(), outline = 3 / m.s;
+      ctx.fillStyle = '#DCE7F0'; ctx.fillRect(0, 0, cw, ch);
+      ctx.save(); ctx.translate(m.ox, m.oy); ctx.scale(m.s, m.s);
+      ctx.fillStyle = '#EEF5FA'; ctx.fillRect(0, viewNow - 100, W, H - viewNow + 100);
+      ctx.strokeStyle = '#B9C1C8'; ctx.lineWidth = 2 / m.s; ctx.setLineDash([10 / m.s, 10 / m.s]);     // Linie alle 20 cm
+      for (var h = MILESTONE; PLAT.top - h > viewNow; h += MILESTONE) { ctx.beginPath(); ctx.moveTo(0, PLAT.top - h); ctx.lineTo(W, PLAT.top - h); ctx.stroke(); }
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#A6D27A'; ctx.fillRect(0, PLAT.top + PLAT.h + 30, W, H);
+      ctx.fillStyle = '#0D2B4E'; ctx.fillRect(PLAT.x1, PLAT.top, PLAT.x2 - PLAT.x1, PLAT.h);
+      if (active && !full) {
+        if (!held) {                               // der bereitliegende Stein
+          WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI), x: SPAWN_X, y: spawnY(), a: 0 }], outline);
+          if (!everGrabbed) {                      // Hilfe als Bild: gestrichelter Weg vom Stein zur Platte, Punkt wandert
+            var t = (now % 1800) / 1800, x0 = SPAWN_X + 20, y0 = spawnY(), x1 = PLAT.x1 + 40, y1 = PLAT.top - 140;
+            ctx.strokeStyle = '#0067B1'; ctx.lineWidth = 6 / m.s; ctx.setLineDash([16 / m.s, 14 / m.s]);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = '#FFD100'; ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 4 / m.s;
+            ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 26, 0, 7); ctx.fill(); ctx.stroke();
+          }
+        }
+        [held ? 0 : 1, held ? 1 : 2].forEach(function (k, n) {      // die nächsten zwei klein rechts
+          ctx.save(); ctx.translate(W - 85, spawnY() + n * 150); ctx.scale(0.5, 0.5);
+          WT.drawBlocks(ctx, [{ s: L.shapeAt(seed, nextI + k), x: 0, y: 0, a: 0 }], outline * 1.5); ctx.restore();
+        });
+      }
+      WT.drawBlocks(ctx, blocks.map(reported), outline);
+      if (held && pointer) {
+        ctx.fillStyle = '#FFD100'; ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 3 / m.s;
+        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 14, 0, 7); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      drawFigure(now);
+    }
 
-    var last = performance.now();
+    // ---- Takt: feste Schritte, damit es auf jedem iPad gleich läuft ----
+    var last = performance.now(), acc = 0;
     function frame(now) {
-      var dt = Math.min(33, now - last); last = now;
-      if (active) M.Engine.update(engine, dt);
-      measure(); draw(); requestAnimationFrame(frame);
+      acc += Math.min(100, now - last); last = now;
+      var n = 0;
+      while (acc >= STEP && n < 4) { if (active) M.Engine.update(engine, STEP); acc -= STEP; n++; }
+      if (n === 4) acc = 0;
+      measure(now);
+      viewNow += (view.top - viewNow) * 0.12;      // Ausschnitt gleitet weich
+      draw(now); requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
 
     return {
-      setActive: function (a) { active = !!a; if (a && !blocks.length) { peak = 0; } },
-      reset: reset,
-      get height() { return height; }
+      start: function (newSeed) { clear(); seed = newSeed | 0; active = true; everGrabbed = false; viewNow = L.viewFor([]).top; cb && cb.onHeight && cb.onHeight(0); },
+      stop: function () { active = false; release(); },
+      getBlocks: function () { return blocks.map(reported); },
+      get best() { return best; },
+      get active() { return active; },
+      get full() { return full; }
     };
   };
 })(window.WT);

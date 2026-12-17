@@ -2,7 +2,7 @@
 /* Wackelturm: gemeinsame Hilfen (Verbindungsart, Code, QR). Kleine Auswahl aus mathe-runde/js/common.js */
 window.WT = window.WT || {};
 (function (WT) {
-  WT.VERSION = '0.2.0';
+  WT.VERSION = '0.4.0';
   WT.PREFIX = 'wackelturm-';
   WT.CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   WT.qs = new URLSearchParams(location.search);
@@ -28,6 +28,21 @@ window.WT = window.WT || {};
       for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + q) * cell, (r + q) * cell, cell, cell);
       return c;
     } catch (e) { console.error(e); return null; }
+  };
+
+  // Farben der Steine (Olympia-Palette) und gemeinsames Zeichnen: iPad und Tafel benutzen dieselbe Funktion.
+  WT.SHAPE_COLORS = { balken: '#4DB2E6', quadrat: '#FFD100', l: '#46A84A', t: '#F39200', kreuz: '#A6D27A', dach: '#B9C1C8' };
+  // ctx ist schon auf Spielfeld-Einheiten umgerechnet (translate + scale). outline = Strichstärke in Einheiten.
+  WT.drawBlocks = function (ctx, blocks, outline) {
+    var L = window.Wackel;
+    blocks.forEach(function (b) {
+      var polys = L.blockPolys(b);
+      function path(pl) { ctx.beginPath(); pl.forEach(function (v, i) { i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y); }); ctx.closePath(); }
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#0D2B4E'; ctx.fillStyle = '#0D2B4E'; ctx.lineWidth = outline * 2;
+      polys.forEach(function (pl) { path(pl); ctx.stroke(); ctx.fill(); });
+      ctx.fillStyle = WT.SHAPE_COLORS[b.s] || '#B9C1C8'; ctx.lineWidth = 1; ctx.strokeStyle = ctx.fillStyle;
+      polys.forEach(function (pl) { path(pl); ctx.fill(); ctx.stroke(); });   // dünner Strich in Füllfarbe gegen Nähte
+    });
   };
   WT.Emitter = class {
     constructor() { this._h = {}; }

@@ -13,7 +13,7 @@
   var MAX_BLOCKS = 60;       // Steine pro Nachricht
   var MAX_KIDS = 15;         // Kinder pro Raum
   var TOWER_MIN_GAP_MS = 100;
-  var STILL_MS = 1500;       // so lange muss der Turm ruhig stehen, damit die Höhe zählt
+  var STILL_MS = 1000;       // so lange muss der Turm ruhig stehen, damit die Höhe zählt
   var MOVE_POS = 2, MOVE_ANG = 0.02;   // kleiner als das gilt als ruhig
   var TOUCH_EPS = 4;         // Abstand, bis zu dem sich Steine noch "berühren"
   var VIEW_MARGIN = 150;     // Luft über dem höchsten Stein

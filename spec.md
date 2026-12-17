@@ -56,7 +56,7 @@ Klasse (Förderschule KME), Lehrkraft an der Tafel. Bedienung mit einem Finger, 
 - **Gleiche Steine für alle:** Die Tafel schickt beim Rundenstart eine Zahl („Samen“). Daraus entsteht überall dieselbe, beliebig lange Folge. Der Stein Nummer *i* hat bei allen dieselbe Form (reine Funktion von Samen und *i*).
 - **Natürliches Greifen statt Drehen-Knopf:** Der Stein hängt an der Stelle am Finger, an der man ihn berührt. Er schwingt und kippt beim Ziehen nach den Gesetzen der Physik mit (Matter.js `MouseConstraint`). Beim Loslassen fällt er und bleibt liegen, wie er liegt. Wer den Stein anders drehen will, greift ihn an einer anderen Stelle. Ziehen geht nur über der Bauplatte, nicht in den Turm hinein, und ein Stein kann nicht durch andere Steine geschoben werden.
 - **Echte Physik:** Steine rutschen, kippen, fallen. Steine, die von der Platte fallen, sind weg und zählen nicht.
-- **Höhe** = höchster ruhender Punkt des Turms. Eine Höhe zählt erst, wenn der Turm **1,5 Sekunden ruhig** steht. Anzeige in **cm** (10 Spiel-Einheiten = 1 cm, größter Wert 2000 Einheiten = 200 cm).
+- **Höhe** = höchster ruhender Punkt des Turms. Eine Höhe zählt erst, wenn der Turm **1 Sekunde ruhig** steht (geändert am 17.12.2026, vorher 1,5). Anzeige in **cm** (10 Spiel-Einheiten = 1 cm, größter Wert 2000 Einheiten = 200 cm).
 - **Beste Höhe** der Runde zählt für die Rangliste (wie in Version 1). Stürzt der Turm ein, baut das Kind einfach weiter, der Vorrat ist unbegrenzt. Die Einsturz-Regel aus Version 1 und ein „Nochmal bauen“-Knopf entfallen.
 - **Zeit:** Die Lehrkraft stellt **1, 2, 3, 4 oder 5 Minuten** ein (Standard 3) und startet die Runde. Am Ende ist Schluss, es werden keine Steine mehr bewegt, die Rangliste bleibt stehen.
 - **Tafel zeigt jeden Turm 1:1:** Das iPad schickt etwa 5-mal pro Sekunde die Liste seiner Steine (Nummer *i*, Form, Mitte x/y, Drehwinkel). Die Tafel zeichnet daraus den Turm in kleiner Form **mit denselben Steinen, Positionen, Winkeln und Farben** wie auf dem iPad, ohne eigene Physik. Der gezeigte Ausschnitt (Zoom, wenn der Turm hoch wird) wird auf iPad und Tafel **mit derselben Funktion** aus den Steinen berechnet. Dazu Name, Höhe in cm und die beste Höhe.
@@ -76,7 +76,7 @@ Klasse (Förderschule KME), Lehrkraft an der Tafel. Bedienung mit einem Finger, 
 - Gleicher Samen und gleiche Nummer ergeben dieselbe Form, ein anderer Samen im Schnitt andere Formen. Alle Formen kommen vor, keine unbekannte.
 - Eine Stein-Meldung mit unbekannter Form, falscher Form für die Nummer, Zahl außerhalb des Spielfelds, NaN, mehr als 60 Steinen oder doppelten Nummern wird abgelehnt.
 - Die Tafel berechnet die Höhe aus den Steinen: bei ruhigen Steinen der höchste Punkt, bewegte oder abgestürzte zählen nicht. Eine mitgeschickte Höhenzahl wird ignoriert.
-- Eine Höhe zählt erst nach 1,5 Sekunden Ruhe, ein kurz höherer Wert zählt nicht.
+- Eine Höhe zählt erst nach 1 Sekunde Ruhe, ein kurz höherer Wert zählt nicht.
 - Die Beste Höhe bleibt nach einem Einsturz erhalten.
 - Die Funktion für den Ausschnitt (Zoom) liefert für dieselben Steine auf iPad und Tafel dasselbe Ergebnis, und der Turm bleibt immer ganz im Bild.
 - Die Tafel zeichnet jede Stein-Liste mit denselben Positionen und Winkeln im richtigen Maßstab (Test über die Umrechnung iPad → Tafel).
@@ -108,10 +108,16 @@ Die Tafel kann nicht nachrechnen, ob ein Stein wirklich so lag. Ein manipulierte
 - Die Liste ändert den Raum nicht.
 
 # Version 2.2: Beste Stellung zählt (17.12.2026)
-- Gemerkt wird immer der **höchste Stand, der mindestens 1,5 Sekunden wirklich ruhig stand**. Mit ihm werden **Höhe und Stellung der Steine** zusammen gespeichert.
+- Gemerkt wird immer der **höchste Stand, der mindestens 1 Sekunde wirklich ruhig stand**. Mit ihm werden **Höhe und Stellung der Steine** zusammen gespeichert.
 - Am Ende zählt nur dieser Wert. Die Tafel zeigt **diese Stellung** (wie ein Foto des höchsten Turms), nicht den Turm, wie er am Schluss steht.
 - Ein höherer Stand, der nur kurz oder in Bewegung war, ersetzt die Stellung nicht. Ein Einsturz löscht sie nicht.
 
 ## Fertig, wenn
 - `bestTowerOf(room, id)` liefert die Steine des besten ruhigen Stands (als Kopie), nach Einsturz unverändert, für unbekannte Kinder eine leere Liste.
+
+# Version 2.3: Rekord sichtbar machen (17.12.2026)
+- Ruhezeit **1 Sekunde**, auf iPad und Tafel gleich.
+- Auf dem iPad läuft oben im Spielfeld ein **Balken** mit: Er füllt sich in 1 Sekunde, solange der Turm still steht und **höher als der Rekord** ist. Bewegt sich etwas, springt er auf leer.
+- Ist der Balken voll, zählt die neue Höhe als **Rekord**: kurzes „Rekord!“ und ein Rekordstrich (gelb) im Spielfeld. Die Zahl oben zeigt den **Rekord**, nicht die schwankende aktuelle Höhe.
+- Entscheidend bleibt die Tafel: Sie berechnet den Rekord mit denselben Grenzen selbst.
 

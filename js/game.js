@@ -8,7 +8,7 @@
   var STEP = 1000 / 60;
   var SPAWN_X = W - 160;             // bereitliegender Stein rechts (Rechtshänder), Vorschau links
   var GRAB_NEAR = 70;                // so nah neben dem Stein darf man ihn noch greifen (große Finger)
-  var STILL_SPEED = 0.25, STILL_MS = 1500, MILESTONE = 200;   // 20 cm
+  var STILL_SPEED = 0.25, STILL_MS = 1000, MILESTONE = 200;   // 20 cm
 
   WT.createGame = function (canvas, cb) {
     var ctx = canvas.getContext('2d');
@@ -19,12 +19,12 @@
     var seed = 1, nextI = 0, active = false;
     var blocks = [];          // { i, s, body, off }  off = Ursprung minus Schwerpunkt (ungedreht)
     var held = null, grab = null, pointer = null;
-    var best = 0, stillSince = 0, lastCheer = 0, cheerUntil = 0, everGrabbed = false, full = false;
+    var best = 0, prog = 0, recordUntil = 0, stillSince = 0, lastCheer = 0, cheerUntil = 0, everGrabbed = false, full = false;
     var view = L.viewFor([]), viewNow = view.top;
 
     function clear() {
       blocks.forEach(function (b) { M.Composite.remove(engine.world, b.body); });
-      blocks = []; release(); nextI = 0; best = 0; stillSince = performance.now(); lastCheer = 0; full = false;
+      blocks = []; release(); nextI = 0; best = 0; prog = 0; recordUntil = 0; stillSince = performance.now(); lastCheer = 0; full = false;
     }
 
     // ---- Steine ----
@@ -121,8 +121,9 @@
       var moving = !!held || blocks.some(function (b) { return b.body.speed > STILL_SPEED || Math.abs(b.body.angularSpeed) > 0.01; });
       if (moving) stillSince = now;
       var h = L.heightFromBlocks(list);
+      prog = active && h > best && !moving ? Math.min(1, (now - stillSince) / STILL_MS) : 0;   // Balken: füllt sich bei Ruhe über dem Rekord
       if (active && now - stillSince >= STILL_MS && h > best) {
-        best = h;
+        best = h; recordUntil = now + 1300;
         if (best - lastCheer >= MILESTONE) { lastCheer = best - best % MILESTONE; cheerUntil = now + 1800; }
         cb && cb.onHeight && cb.onHeight(best);
       }
@@ -161,6 +162,10 @@
         ctx.fillText(h / 10 + ' cm', xl + 12 / m.s, PLAT.top - h - 4 / m.s);
       }
       ctx.setLineDash([]);
+      if (best > 0 && active) {                                                 // Rekordstrich
+        ctx.strokeStyle = '#FFD100'; ctx.lineWidth = 6 / m.s; ctx.beginPath(); ctx.moveTo(xl, PLAT.top - best); ctx.lineTo(xr, PLAT.top - best); ctx.stroke();
+        ctx.fillStyle = '#0D2B4E'; ctx.textAlign = 'right'; ctx.fillText('Rekord', xr - 12 / m.s, PLAT.top - best - 6 / m.s); ctx.textAlign = 'left';
+      }
       ctx.fillStyle = '#A6D27A'; ctx.fillRect(xl, gy, xr - xl, H);              // Wiese
       ctx.fillStyle = '#46A84A'; ctx.fillRect(xl, gy, xr - xl, 8);
       ctx.fillStyle = '#0D2B4E'; rr(PLAT.x1, PLAT.top, PLAT.x2 - PLAT.x1, PLAT.h, 6); ctx.fill();   // Bauplatte
@@ -191,6 +196,18 @@
         ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 14, 0, 7); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
+      var sc = Math.min(cw, ch) / 700, bw = 360 * sc, bh = 24 * sc, bx = (cw - bw) / 2, by = 16 * sc;
+      if (active && now < recordUntil) {                                        // „Rekord!“ nach vollem Balken
+        ctx.fillStyle = '#46A84A'; ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 3 * sc;
+        rr(bx, by - 4 * sc, bw, bh + 24 * sc, 16 * sc); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = (36 * sc) + 'px Andika, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Rekord!', cw / 2, by + bh / 2 + 8 * sc); ctx.textAlign = 'left';
+      } else if (active && prog > 0) {                                          // Balken: so lange stillhalten, bis er voll ist
+        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 3 * sc;
+        rr(bx, by, bw, bh, bh / 2); ctx.fill(); ctx.stroke();
+        ctx.save(); rr(bx, by, bw, bh, bh / 2); ctx.clip();
+        ctx.fillStyle = '#FFD100'; ctx.fillRect(bx, by, bw * prog, bh); ctx.restore();
+      }
       drawFigure(now);
     }
 

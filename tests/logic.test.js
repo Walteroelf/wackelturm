@@ -199,11 +199,11 @@ test('V2 Zeit: Meldungen vor dem Start oder von nicht angemeldeten Geräten zäh
 });
 
 // --- Höhe zählt erst nach Ruhe, Tafel rechnet selbst ---
-test('V2 Ruhe: Höhe zählt erst nach 1,5 Sekunden Ruhe', () => {
+test('V2 Ruhe: Höhe zählt erst nach 1 Sekunde Ruhe', () => {
   const s = rundeV2(); const b = aufPlatte(0);
-  for (let t = 1000; t <= 2400; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b]), t);
+  for (let t = 1000; t <= 1800; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b]), t);
   assert.strictEqual(L.ranking(s)[0].best, 0);
-  L.updateTower(s, towerMsg('k0', 'Kind0', [b]), 2600);
+  L.updateTower(s, towerMsg('k0', 'Kind0', [b]), 2000);
   assert.strictEqual(L.ranking(s)[0].best, Math.round(PLAT_TOP - L.blockTop(b)));
 });
 test('V2 Ruhe: ein Turm, der ständig wackelt, bringt keine Höhe', () => {
@@ -332,7 +332,7 @@ function aufStein(vorher, i) {
   const unten = Math.max.apply(null, L.shapeParts(sh).map(p => p.y + p.h / 2));
   return { i: i, s: sh, x: 400, y: L.blockTop(vorher) - unten, a: 0 };
 }
-test('V2.2 Beste Stellung: nach 1,5 s Ruhe gemerkt und nach dem Einsturz noch da', () => {
+test('V2.2 Beste Stellung: nach 1 s Ruhe gemerkt und nach dem Einsturz noch da', () => {
   const s = rundeV2(); const b = aufPlatte(0);
   for (let t = 1000; t <= 3000; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b]), t);
   for (let t = 3200; t <= 5000; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', []), t);
@@ -341,7 +341,7 @@ test('V2.2 Beste Stellung: nach 1,5 s Ruhe gemerkt und nach dem Einsturz noch da
   assert.strictEqual(best[0].i, 0);
   assert.strictEqual(L.towerOf(s, 'k0').length, 0);
 });
-test('V2.2 Beste Stellung: ein höherer Turm, der nicht 1,5 s ruhig stand, ersetzt sie nicht', () => {
+test('V2.2 Beste Stellung: ein höherer Turm, der nicht 1 s ruhig stand, ersetzt sie nicht', () => {
   const s = rundeV2(); const b0 = aufPlatte(0), b1 = aufStein(b0, 1);
   for (let t = 1000; t <= 3000; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b0]), t);
   L.updateTower(s, towerMsg('k0', 'Kind0', [b0, b1]), 3200);
@@ -361,4 +361,13 @@ test('V2.2 Beste Stellung: unbekanntes Kind ergibt leere Liste, Ergebnis ist ein
   for (let t = 1000; t <= 3000; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b]), t);
   L.bestTowerOf(s, 'k0')[0].x = -5;
   assert.strictEqual(L.bestTowerOf(s, 'k0')[0].x, b.x);
+});
+
+test('V2.3 Rekord: ein Turm, der unter dem Rekord bleibt, ändert Rekord und Foto nicht', () => {
+  const s = rundeV2(); const b0 = aufPlatte(0), b1 = aufStein(b0, 1);
+  for (let t = 1000; t <= 3000; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b0, b1]), t);
+  const rekord = L.ranking(s)[0].best;
+  for (let t = 3200; t <= 6000; t += 200) L.updateTower(s, towerMsg('k0', 'Kind0', [b0]), t);
+  assert.strictEqual(L.ranking(s)[0].best, rekord);
+  assert.strictEqual(L.bestTowerOf(s, 'k0').length, 2);
 });

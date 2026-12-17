@@ -33,6 +33,7 @@ Im Ordner `python3 -m http.server 8765` starten.
 - 17.12.2026 Aufgeräumt: Einsturz-Regel und alte Höhen-Meldung aus Version 1 samt 23 überholten Tests entfernt. 45 Tests, alle grün.
 - 17.12.2026 Veröffentlicht: github.com/Walteroelf/wackelturm, Seite walteroelf.github.io/wackelturm/. Auf der Übersichtsseite unter „Fragmente und in Arbeit“ eingetragen.
 - 17.12.2026 v0.5: Neues Aussehen. Startseite mit zwei großen Karten, Anmeldung in der Mitte (mit QR-Code steht der Code schon da), iPad mit Himmel, Wiese und Ablagefächern, Tafel mit großem QR-Code und Namen vor dem Start, danach Türme mit Platz 1 bis 3, Zeitbalken und „Neue Runde“.
+- 17.12.2026 v0.6.1: Am Ende bleiben die Türme sichtbar (keine Balkenliste). Über jedem Turm stehen Platz, Name und beste Höhe, der Gewinner ist gelb mit dickem Rand. Name und Höhe stehen in zwei Zeilen, damit auch bei 15 Kindern alles lesbar ist.
 - 17.12.2026 v0.6: Am iPad gibt es vor und nach der Runde den Knopf „Anderer Code“. Am Ende zeigt die Tafel eine Übersicht mit allen Kindern und ihrer besten Höhe (gleiche Höhe = gleicher Platz). 48 Tests grün.
 - 17.12.2026 v0.5.5: Steine noch einmal 25 Prozent größer, Bauplatte breiter, etwas weniger Reibung. (Ein T-Stück gibt es seit v0.5.3 nicht mehr.)
 - 17.12.2026 v0.5.4: Alle Steine 40 Prozent größer, Bauplatte etwas breiter, Fächer angepasst.

@@ -92,17 +92,3 @@ body.lauf #start{ display:none; }
 body:not(.lauf) .nurlauf{ display:none; }
 [hidden]{ display:none !important; }
 .kopf .knopf{ white-space:nowrap; min-height:56px; }
-
-/* Übersicht am Ende (Tafel): alle Zeilen passen ohne Scrollen auf die Tafel */
-#ergebnis{ position:absolute; inset:0; display:flex; align-items:stretch; justify-content:center; padding:var(--a-2); background:var(--hg); }
-#ergebnis[hidden]{ display:none; }
-#ergebnis .liste{ width:min(1100px,100%); display:flex; flex-direction:column; gap:6px; background:var(--karte); border:3px solid var(--dunkelblau); border-radius:var(--rundung-gross); padding:var(--a-2) var(--a-4); min-height:0; }
-#ergebnis h2{ margin:0; font-size:clamp(20px,4vh,40px); font-weight:400; text-align:center; flex:none; }
-#ergebnis ol{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; flex:1; min-height:0; }
-#ergebnis li{ flex:1 1 0; min-height:0; display:grid; grid-template-columns:auto 220px 1fr 110px; align-items:center; gap:var(--a-2); font-size:clamp(14px,3.3vh,32px); }
-#ergebnis .rang{ height:100%; max-height:46px; aspect-ratio:1; border-radius:50%; border:3px solid var(--dunkelblau); display:flex; align-items:center; justify-content:center; background:#E3F3FC; box-sizing:border-box; }
-#ergebnis .r1{ background:#FFD100; } #ergebnis .r2{ background:#fff; } #ergebnis .r3{ background:#F39200; }
-#ergebnis .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#ergebnis .bal{ height:60%; max-height:26px; background:#E3F3FC; border:2px solid var(--dunkelblau); border-radius:14px; overflow:hidden; }
-#ergebnis .bal i{ display:block; height:100%; background:var(--gruen); }
-#ergebnis .cm{ text-align:right; }

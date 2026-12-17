@@ -99,7 +99,7 @@ Die Tafel kann nicht nachrechnen, ob ein Stein wirklich so lag. Ein manipulierte
 
 # Version 2.1: Code wechseln und Abschluss-Übersicht (17.12.2026)
 - **Code wechseln am iPad:** Vor und nach der Runde (nicht während des Bauens) gibt es einen Knopf „Anderer Code“. Er trennt die Verbindung und zeigt wieder die Anmeldung mit leerem Code-Feld. Der Name bleibt eingetragen.
-- **Übersicht am Ende:** Wenn die Zeit um ist, zeigt die Tafel eine Liste **aller angemeldeten Kinder** mit ihrer besten Höhe in cm, die höchste zuerst. Gleiche Höhe ergibt gleichen Platz. Kinder ohne Turm stehen mit 0 cm am Ende.
+- **Übersicht am Ende:** Wenn die Zeit um ist, bleiben **die Türme sichtbar** (keine Balken oder Liste). Über jedem Turm steht seine **beste Höhe** in cm und der Platz, der Turm mit dem höchsten Wert ist gelb hervorgehoben (Gewinner). Gleiche Höhe ergibt gleichen Platz.
 
 ## Fertig, wenn
 - `finalList(room)` enthält jedes angemeldete Kind genau einmal, auch ohne Turm (0 cm).

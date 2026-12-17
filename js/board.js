@@ -43,21 +43,8 @@
   function mode() {
     document.body.classList.toggle('lauf', room.phase !== 'wait'); $('codeKl').textContent = code;
     $('ende').hidden = room.phase !== 'run'; $('nochmal').hidden = room.phase !== 'end';
-    showResult();
+    $('turm').style.visibility = '';
     fit();
-  }
-  function showResult() {       // Übersicht aller Türme, wenn die Zeit um ist
-    var box = $('ergebnis'), ol = $('ergListe'); ol.textContent = '';
-    box.hidden = room.phase !== 'end'; $('turm').style.visibility = room.phase === 'end' ? 'hidden' : '';
-    if (room.phase !== 'end') return;
-    var list = L.finalList(room), top = Math.max(1, list.length ? list[0].best : 1);
-    list.forEach(function (e) {
-      var li = document.createElement('li'), r = document.createElement('span'), n = document.createElement('span'), b = document.createElement('span'), i = document.createElement('i'), c = document.createElement('span');
-      r.className = 'rang r' + Math.min(e.rank, 4); r.textContent = e.rank; n.className = 'nm'; n.textContent = e.name;
-      b.className = 'bal'; i.style.width = Math.max(1, Math.round(e.best / top * 100)) + '%'; b.appendChild(i);
-      c.className = 'cm'; c.textContent = e.cm + ' cm';
-      li.appendChild(r); li.appendChild(n); li.appendChild(b); li.appendChild(c); ol.appendChild(li);
-    });
   }
   function tick() {
     if (room.phase !== 'run') return;
@@ -105,6 +92,7 @@
       var bl = [], cnt = 2 + (k * 7) % 11;
       for (var i = 0; i < cnt; i++) bl.push({ i: i, s: L.shapeAt(5, i), x: 400 + ((i * 37 + k * 11) % 40) - 20, y: 880 - i * 62, a: ((i + k) % 5 - 2) * 0.04 });
       L.updateTower(room, { id: 'demo' + k, name: n, blocks: bl }, Date.now());
+      L.updateTower(room, { id: 'demo' + k, name: n, blocks: bl }, Date.now() + 2000);   // ruhig genug: Höhe zählt
     });
   }
 
@@ -122,16 +110,13 @@
   }
   var FONT = 'Andika, system-ui, sans-serif';
   function rankOf() {
-    var ids = Object.keys(room.roster), out = Object.create(null);
-    ids.map(function (id) { return { id: id, best: room.players[id] ? room.players[id].best : 0 }; })
-      .filter(function (p) { return p.best > 0; })
-      .sort(function (a, b) { return b.best - a.best; })
-      .forEach(function (p, i, arr) { out[p.id] = i > 0 && arr[i - 1].best === p.best ? out[arr[i - 1].id] : i + 1; });
+    var out = Object.create(null);
+    L.finalList(room).forEach(function (e) { if (e.best > 0) out[e.id] = e.rank; });
     return out;
   }
   function drawCell(id, k, cell, rank, u) {
     var p = room.players[id], blocks = p ? p.blocks : [], view = L.viewFor(blocks);
-    var head = Math.min(78 * u, cell.h * 0.15), body = { x: cell.x, y: cell.y + head, w: cell.w, h: cell.h - head };
+    var head = Math.min(112 * u, cell.h * 0.2), body = { x: cell.x, y: cell.y + head, w: cell.w, h: cell.h - head };
     var o = L.worldToCell(view, body, 0, 0), s = o.scale, rad = 14 * u;
     ctx.save(); rr(cell.x, cell.y, cell.w, cell.h, rad); ctx.clip();
     // Turmfeld: Himmel, Wiese, Platte
@@ -145,22 +130,23 @@
     WT.drawBlocks(ctx, blocks, 3 / s * Math.max(0.35, Math.min(1, s * 2.2)));
     ctx.restore();
     // Kopf: Platz, Name, Höhe
-    ctx.fillStyle = COLORS[k % COLORS.length]; ctx.fillRect(cell.x, cell.y, cell.w, head);
+    ctx.fillStyle = room.phase === 'end' && rank === 1 ? '#FFD100' : COLORS[k % COLORS.length]; ctx.fillRect(cell.x, cell.y, cell.w, head);
     ctx.fillStyle = '#0D2B4E'; ctx.fillRect(cell.x, cell.y + head - 2 * u, cell.w, 2 * u);
-    var pad = 10 * u, bx = cell.x + pad, nameFs = Math.max(12 * u, Math.min(34 * u, cell.w / 6.5));
+    // Kopf in zwei Zeilen: oben Platz und Name, unten die Höhe (bei vielen Kindern bleibt so für den Namen Platz)
+    var pad = 10 * u, bx = cell.x + pad, line = head / 2, nameFs = Math.max(11 * u, Math.min(30 * u, line * 0.62, cell.w / 7));
     if (rank) {
-      var br = head * 0.3; ctx.fillStyle = rank === 1 ? '#FFD100' : rank === 2 ? '#FFFFFF' : rank === 3 ? '#F39200' : '#E3F3FC';
-      ctx.beginPath(); ctx.arc(bx + br, cell.y + head / 2, br, 0, 7); ctx.fill(); ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 2.5 * u; ctx.stroke();
-      ctx.fillStyle = '#0D2B4E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = (br * 1.2) + 'px ' + FONT; ctx.fillText(rank, bx + br, cell.y + head / 2 + 1 * u);
-      bx += br * 2 + 8 * u;
+      var br = line * 0.38; ctx.fillStyle = rank === 1 ? '#FFD100' : rank === 2 ? '#FFFFFF' : rank === 3 ? '#F39200' : '#E3F3FC';
+      ctx.beginPath(); ctx.arc(bx + br, cell.y + line / 2 + 2 * u, br, 0, 7); ctx.fill(); ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 2.5 * u; ctx.stroke();
+      ctx.fillStyle = '#0D2B4E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = (br * 1.15) + 'px ' + FONT; ctx.fillText(rank, bx + br, cell.y + line / 2 + 3 * u);
+      bx += br * 2 + 6 * u;
     }
     ctx.fillStyle = '#0D2B4E'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = nameFs + 'px ' + FONT;
-    var cmTxt = Math.round((p ? p.height : 0) / 10) + ' cm', cmFs = nameFs * 1.05;
-    ctx.font = cmFs + 'px ' + FONT; var cmW = ctx.measureText(cmTxt).width;
-    ctx.font = nameFs + 'px ' + FONT; ctx.fillText(room.roster[id], bx, cell.y + head / 2, Math.max(20, cell.x + cell.w - pad * 2 - cmW - bx));
-    ctx.textAlign = 'right'; ctx.font = cmFs + 'px ' + FONT; ctx.fillText(cmTxt, cell.x + cell.w - pad, cell.y + head / 2);
+    ctx.fillText(room.roster[id], bx, cell.y + line / 2 + 2 * u, Math.max(20, cell.x + cell.w - pad - bx));
+    var cmTxt = Math.round((p ? (room.phase === 'end' ? p.best : p.height) : 0) / 10) + ' cm';
+    ctx.textAlign = 'center'; ctx.font = Math.max(14 * u, Math.min(line * 0.85, cell.w / 4.2)) + 'px ' + FONT;
+    ctx.fillText(cmTxt, cell.x + cell.w / 2, cell.y + line * 1.5 + 2 * u, cell.w - pad * 2);
     ctx.restore();
-    ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = 3 * u; rr(cell.x, cell.y, cell.w, cell.h, rad); ctx.stroke();
+    ctx.strokeStyle = '#0D2B4E'; ctx.lineWidth = (room.phase === 'end' && rank === 1 ? 7 : 3) * u; rr(cell.x, cell.y, cell.w, cell.h, rad); ctx.stroke();
   }
   function draw() {
     requestAnimationFrame(draw);

@@ -1,7 +1,32 @@
-# Wackelturm (Arbeitsstand)
-Klassenspiel: Tafel (`board.html`) und iPads (`play.html`), Verbindung per PeerJS. Spec: `spec.md`.
+# Wackelturm
+Klassenspiel für die ViewSonic-Tafel und iPads. Jedes Kind baut auf dem iPad einen wackeligen Turm, die Tafel zeigt alle Höhen live mit Rangliste. Spec: `spec.md`. Regeln für die KI: `CLAUDE.md`.
+
+## So wird gespielt
+1. Auf der Tafel `board.html` öffnen (QR-Code und 4-stelliger Code erscheinen).
+2. Auf dem iPad den QR-Code scannen oder `play.html` öffnen, Code und Spitzname eingeben.
+3. Auf der Tafel Minuten einstellen und „Runde starten“. Am iPad tippen, dann fällt der schwingende Block.
+4. Höhe = höchster ruhender Block. Stürzt der Turm ein (unter die Hälfte seiner Spitze, ab Höhe 150), fängt das Kind neu an. Die beste Höhe zählt für die Rangliste.
+
+## Veröffentlichen mit GitHub Pages (Schritt für Schritt)
+Nur öffentlich machen, wenn du das willst. Im Repo liegen keine Geheimnisse und keine Echtdaten.
+1. Auf github.com ein neues Repository `wackelturm` anlegen (Konto `walteroelf`).
+2. Im Projektordner: `git remote add origin <Adresse des Repos>`, dann `git push -u origin main` (Branch ggf. vorher `git branch -M main`).
+3. Auf GitHub: Settings → Pages → Branch `main`, Ordner `/ (root)` → Save.
+4. Nach etwa einer Minute erreichbar unter `https://walteroelf.github.io/wackelturm/`. Auf der Tafel `.../board.html` öffnen.
+5. Nach Änderungen an `js/*.js` die Nummer `?v=` in `board.html` und `play.html` erhöhen, damit keine alte Version aus dem Zwischenspeicher kommt.
+
+## Lokal testen
+Im Ordner `python3 -m http.server 8765` starten.
+- Tests: `http://localhost:8765/tests/` (müssen alle grün sein, mehr als 0).
+- Spiel ohne Internet im selben Browser: `board.html?net=bc` und `play.html?net=bc#CODE` in zwei Tabs.
+
+## Technik und Datenschutz
+- Die iPads schicken Name und Höhe per WebRTC direkt an die Tafel (PeerJS). Der öffentliche PeerJS-Server vermittelt nur den Verbindungsaufbau.
+- Nur Spitznamen (höchstens 12 Zeichen, nur Text). Nichts wird gespeichert, kein Tracking, kein Konto, kein CDN.
+- Blockiert das Schulnetz Verbindungen zwischen Geräten, hilft ein Hotspot oder die Freigabe von `0.peerjs.com` (Port 443) und WebRTC/UDP.
+- Bibliotheken liegen in `lib/` (PeerJS, qrcode-generator, Matter.js, alle MIT, siehe `lib/README.md`).
 
 ## Änderungsprotokoll
-- 17.12.2026 v0.3: Turmspiel mit Matter.js (Block schwingt, Tippen lässt fallen). Höhe und Einsturz in logic.js, 27 Tests.
-- 17.12.2026 v0.2: Verbindung. Tafel mit QR-Code und Code, iPad-Beitritt, Testregler statt Turmspiel, Runde mit Timer, Rangliste. Testbetrieb ohne Internet: `?net=bc`.
+- 17.12.2026 v0.3: Turmspiel mit Matter.js. Höhe und Einsturz in `logic.js`, 27 Tests. Startseite, README mit Veröffentlichungs-Anleitung.
+- 17.12.2026 v0.2: Verbindung (Tafel, QR-Code, iPad-Beitritt, Runde mit Timer, Rangliste).
 - 17.12.2026 v0.1: Spielregeln (`js/logic.js`) mit 20 Tests.

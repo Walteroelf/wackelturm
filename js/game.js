@@ -12,8 +12,8 @@
 
   WT.createGame = function (canvas, cb) {
     var ctx = canvas.getContext('2d');
-    var engine = M.Engine.create({ gravity: { y: 1 }, positionIterations: 10, velocityIterations: 8 });
-    var platform = M.Bodies.rectangle((PLAT.x1 + PLAT.x2) / 2, PLAT.top + PLAT.h / 2, PLAT.x2 - PLAT.x1, PLAT.h, { isStatic: true, friction: 1 });
+    var engine = M.Engine.create({ gravity: { y: 0.65 }, positionIterations: 14, velocityIterations: 10 });
+    var platform = M.Bodies.rectangle((PLAT.x1 + PLAT.x2) / 2, PLAT.top + PLAT.h / 2, PLAT.x2 - PLAT.x1, PLAT.h, { isStatic: true, friction: 1, frictionStatic: 3 });
     M.Composite.add(engine.world, platform);
 
     var seed = 1, nextI = 0, active = false;
@@ -30,9 +30,9 @@
     // ---- Steine ----
     function makeBody(shape, ox, oy) {
       var parts = L.shapeParts(shape).map(function (p) {
-        return M.Bodies.rectangle(p.x, p.y, p.w, p.h, { friction: 0.8, restitution: 0 });
+        return M.Bodies.rectangle(p.x, p.y, p.w, p.h, { friction: 1, frictionStatic: 3, restitution: 0 });
       });
-      var body = M.Body.create({ parts: parts, friction: 0.8, restitution: 0, density: 0.002, frictionAir: 0.015 });
+      var body = M.Body.create({ parts: parts, friction: 1, frictionStatic: 3, restitution: 0, density: 0.002, frictionAir: 0.03 });
       var off = { x: -body.position.x, y: -body.position.y };    // Ursprung (0|0) minus Schwerpunkt
       M.Body.setPosition(body, { x: ox - off.x, y: oy - off.y });
       return { body: body, off: off };

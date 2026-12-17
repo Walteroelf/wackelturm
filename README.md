@@ -33,6 +33,7 @@ Im Ordner `python3 -m http.server 8765` starten.
 - 17.12.2026 Aufgeräumt: Einsturz-Regel und alte Höhen-Meldung aus Version 1 samt 23 überholten Tests entfernt. 45 Tests, alle grün.
 - 17.12.2026 Veröffentlicht: github.com/Walteroelf/wackelturm, Seite walteroelf.github.io/wackelturm/. Auf der Übersichtsseite unter „Fragmente und in Arbeit“ eingetragen.
 - 17.12.2026 v0.5: Neues Aussehen. Startseite mit zwei großen Karten, Anmeldung in der Mitte (mit QR-Code steht der Code schon da), iPad mit Himmel, Wiese und Ablagefächern, Tafel mit großem QR-Code und Namen vor dem Start, danach Türme mit Platz 1 bis 3, Zeitbalken und „Neue Runde“.
+- 17.12.2026 v0.5.2: Leichter gebaut: Steine fallen langsamer, haften stark aufeinander und rutschen kaum noch.
 - 17.12.2026 v0.5.1: Für Rechtshänder: der Stein, der gerade verbaut wird, liegt rechts bereit, die nächsten zwei liegen links in der Vorschau, der Baumeister steht links.
 - 17.12.2026 v0.2: Verbindung (Tafel, QR-Code, iPad-Beitritt, Runde mit Timer, Rangliste).
 - 17.12.2026 v0.1: Spielregeln (`js/logic.js`) mit 20 Tests.
